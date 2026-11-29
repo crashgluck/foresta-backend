@@ -234,6 +234,15 @@ class OperationTaskEvidenceSerializer(serializers.ModelSerializer):
         return uploaded_file
 
     def validate(self, attrs):
+        if attrs.get('evidence_type') == 'PHOTO' and attrs.get('file'):
+            from PIL import Image, UnidentifiedImageError
+            uploaded = attrs['file']
+            try:
+                Image.open(uploaded).verify()
+            except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+                raise serializers.ValidationError({'file': 'La fotografía no es una imagen válida.'}) from exc
+            finally:
+                uploaded.seek(0)
         metadata = _parse_json_value(attrs.get('metadata'), 'metadata')
         geometry = _parse_json_value(attrs.get('geometry'), 'geometry')
         if metadata is not None:

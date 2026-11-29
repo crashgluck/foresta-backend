@@ -12,3 +12,6 @@ reports/
 staticfiles/
 .pytest_cache/
 .coverage
+
+# Synthetic QA database (never commit test sessions or generated records)
+artifacts/qa-isolated/

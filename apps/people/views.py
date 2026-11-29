@@ -1,4 +1,4 @@
-﻿from rest_framework import viewsets
+﻿from rest_framework import viewsets, decorators, response
 
 from apps.accounts.models import UserActorType, UserRole
 from apps.core.permissions import RoleBasedActionPermission
@@ -26,6 +26,12 @@ class PersonViewSet(CachedModelViewSet):
     disallowed_actor_types_per_action = {
         '*': [UserActorType.PORTAL_ACCESO, UserActorType.OPERADOR_DRONE]
     }
+
+    @decorators.action(detail=False, methods=['get'])
+    def options(self, request):
+        # Same scoped queryset and read permissions; avoid loading full personal records for selects.
+        queryset = self.filter_queryset(self.get_queryset())
+        return response.Response(list(queryset.values('id', 'nombre_completo', 'email')))
 
 
 class ParcelOwnershipViewSet(CachedModelViewSet):

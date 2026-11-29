@@ -9,6 +9,7 @@ from apps.finance.serializers import (
 from apps.access_control.serializers import AccessRecordSerializer
 from apps.notes.serializers import AdministrativeNoteSerializer
 from apps.parcels.models import Parcel
+from apps.core.normalizers import normalize_parcel_code
 from apps.people.serializers import ParcelOwnershipSerializer, ParcelResidentSerializer
 from apps.utilities.serializers import ServiceCutSerializer, ServiceHistorySerializer
 from apps.vehicles.serializers import VehicleSerializer
@@ -31,6 +32,12 @@ PARCEL_BASE_FIELDS = [
 
 
 class ParcelSerializer(serializers.ModelSerializer):
+    def validate_codigo_parcela(self, value):
+        normalized = normalize_parcel_code(value)
+        if not normalized:
+            raise serializers.ValidationError('Formato inválido de parcela. Ej: N-19 o C-40B')
+        return normalized
+
     class Meta:
         model = Parcel
         fields = PARCEL_BASE_FIELDS

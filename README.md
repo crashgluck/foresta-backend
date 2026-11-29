@@ -132,11 +132,18 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Copiar variables de entorno:
+Copiar variables de entorno para desarrollo local (SQLite):
 
 ```bash
-cp .env.example .env
+cp .env.local.example .env
 ```
+
+En PowerShell: `Copy-Item .env.local.example .env`.
+La configuracion local usa siempre `db.sqlite3`.
+Para produccion, usar `.env.example` como base con `DJANGO_ENV=production`
+y `DB_ENGINE=mysql`, y completar las credenciales de MySQL.
+Las variables del proceso tienen prioridad sobre el archivo `.env`.
+Si no existe `.env`, se carga `.env.real`, que contiene configuracion de produccion.
 
 ## 7. Variables de entorno clave
 
@@ -150,7 +157,8 @@ Importantes:
 - `DJANGO_DEBUG`
 - `DJANGO_ALLOWED_HOSTS`
 - `SERVE_MEDIA_FILES`
-- `DB_ENGINE` (`sqlite` o `postgres`)
+- `DJANGO_ENV` (`local`, `production` o `test`)
+- `DB_ENGINE` (`sqlite` o `mysql`; en local se fuerza SQLite)
 - `CORS_ALLOWED_ORIGINS`
 - `JWT_ACCESS_MINUTES`
 - `JWT_REFRESH_DAYS`

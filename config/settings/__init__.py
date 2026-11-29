@@ -10,7 +10,7 @@ ENV_REAL_FILE = BASE_DIR / ".env.real"
 
 load_dotenv(
     ENV_FILE if ENV_FILE.exists() else ENV_REAL_FILE,
-    override=True,
+    override=False,
 )
 
 env = os.getenv("DJANGO_ENV", "local").strip().lower()

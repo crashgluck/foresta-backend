@@ -1,0 +1,27 @@
+{
+  "database": "local SQLite",
+  "json_file": "data.json",
+  "json_objects_loaded": 24979,
+  "excel_file": "MAESTRO- DATOS DE PROPIETARIOS AR EXPERIEMNTAL.xlsx",
+  "excel_job": "68158fb8-8734-4138-9040-6ab5238b4917",
+  "excel_status": "PARTIAL",
+  "excel_inserted": 934,
+  "excel_updated": 1665,
+  "excel_skipped": 11969,
+  "excel_errors": 1771,
+  "excel_warnings": 3468,
+  "active_counts": {
+    "accounts.User": 7,
+    "parcels.Parcel": 1075,
+    "people.Person": 1934,
+    "people.ParcelOwnership": 1799,
+    "people.ParcelResident": 207,
+    "vehicles.Vehicle": 244,
+    "finance.CommonExpenseDebt": 627,
+    "finance.ServiceDebt": 466,
+    "notes.AdministrativeNote": 2897,
+    "utilities.ServiceHistory": 6620,
+    "maps_app.ParcelMapGeometry": 840
+  },
+  "constraints": "OK"
+}

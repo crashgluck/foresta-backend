@@ -6,7 +6,7 @@ from rest_framework import decorators, parsers, response, status, viewsets
 
 from apps.accounts.models import UserRole
 from apps.core.cache_utils import cached_api_response
-from apps.core.permissions import RoleBasedActionPermission
+from apps.core.permissions import RoleBasedActionPermission, IsOperatorOrAbove
 from apps.core.viewsets import CachedModelViewSet
 from apps.operations.filters import OperationTaskFilter
 from apps.operations.models import (
@@ -179,6 +179,13 @@ class OperationMaintenanceTemplateViewSet(CachedModelViewSet):
 
 
 class OperationTaskViewSet(CachedModelViewSet):
+    def get_permissions(self):
+        permissions = super().get_permissions()
+        # These actions share a read endpoint; mutations retain the operator minimum.
+        if self.action in {'comments', 'evidences'} and self.request.method == 'POST':
+            permissions.append(IsOperatorOrAbove())
+        return permissions
+
     permission_classes = [RoleBasedActionPermission]
     parser_classes = [parsers.JSONParser, parsers.MultiPartParser, parsers.FormParser]
     filterset_class = OperationTaskFilter

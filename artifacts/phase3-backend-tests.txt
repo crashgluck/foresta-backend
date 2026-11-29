@@ -1,0 +1,60 @@
+Creating test database for alias 'default'...
+
+..2026-11-29 19:41:23,103 [WARNING] django.request: Unauthorized: /api/v1/auth/login/
+.2026-11-29 19:41:23,111 [WARNING] django.request: Forbidden: /api/v1/parcelas/
+.......2026-11-29 19:41:23,287 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=tmpysqp3uij.xlsx dry_run=True user=None
+2026-11-29 19:41:23,325 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=fa5a074b-cdb5-49eb-b8ad-354f0a58835c status=SUCCESS rows=1 created=3 updated=0 skipped=0 errors=0 warnings=11
+.2026-11-29 19:41:23,352 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=tmpfoy4ey1o.xlsx dry_run=True user=None
+2026-11-29 19:41:23,370 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=36b9ebd1-80e0-47bc-9a4b-820e6a78e925 status=SUCCESS rows=1 created=2 updated=0 skipped=0 errors=0 warnings=0
+.2026-11-29 19:41:23,401 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=tmp4chstqqd.xlsx dry_run=False user=None
+2026-11-29 19:41:23,425 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=cf14d613-1709-4a99-9a98-7fff1c509ea0 status=SUCCESS rows=1 created=2 updated=1 skipped=0 errors=0 warnings=0
+..2026-11-29 19:41:23,449 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=tmp5u41i9fj.xlsx dry_run=True user=None
+2026-11-29 19:41:23,470 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=e7cccdc2-426f-49be-86cd-593991ef871b status=SUCCESS rows=1 created=3 updated=0 skipped=0 errors=0 warnings=0
+2026-11-29 19:41:23,473 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=tmp5u41i9fj.xlsx dry_run=False user=None
+2026-11-29 19:41:23,496 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=9528da7a-dce8-47ae-a42d-0a0d2c257a83 status=SUCCESS rows=1 created=3 updated=0 skipped=0 errors=0 warnings=0
+.2026-11-29 19:41:23,537 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=tmpvwnnn3tv.xlsx dry_run=True user=None
+2026-11-29 19:41:23,549 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=cdf0f167-d4d2-4a9a-b8f6-dc8b6c564da6 status=FAILED rows=1 created=0 updated=0 skipped=0 errors=1 warnings=0
+..2026-11-29 19:41:23,569 [WARNING] django.request: Conflict: /api/v1/imports/jobs/6068c4d4-b952-406f-9b62-ec3da41b51fd/cancel/
+.2026-11-29 19:41:23,579 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=tmps53yo894.xlsx dry_run=False user=None
+2026-11-29 19:41:23,592 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=2b6c94be-a575-47d8-b44b-d598b67f47d4 status=FAILED rows=1 created=0 updated=0 skipped=0 errors=1 warnings=0
+..2026-11-29 19:41:23,616 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=e54b78ca-2d61-4b3b-9d51-f8e218a21432_maestro.xlsx dry_run=True user=1
+2026-11-29 19:41:23,617 [WARNING] apps.data_imports.services.excel_importer: Archivo Excel invalido: C:\Users\cristobal\Programacion\comunidad\foresta-backend\media\imports\uploads\2026\11\29\e54b78ca-2d61-4b3b-9d51-f8e218a21432_maestro.xlsx (File is not a zip file)
+.2026-11-29 19:41:23,646 [WARNING] django.request: Bad Request: /api/v1/imports/jobs/preview-upload/
+.2026-11-29 19:41:23,687 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=4040c5dd-82a4-46aa-ac54-3ff38cc6b262_tmp9avnr684.xlsx dry_run=True user=1
+2026-11-29 19:41:23,713 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=3dfa4ba2-54ca-49e4-b05f-73fc847618e3 status=SUCCESS rows=1 created=3 updated=0 skipped=0 errors=0 warnings=11
+2026-11-29 19:41:23,769 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=4040c5dd-82a4-46aa-ac54-3ff38cc6b262_tmp9avnr684.xlsx dry_run=False user=1
+2026-11-29 19:41:23,816 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=6c562ffa-650a-4bf3-b57f-8ccd0a81ce23 status=SUCCESS rows=1 created=3 updated=0 skipped=0 errors=0 warnings=11
+.2026-11-29 19:41:23,884 [INFO] apps.data_imports.services.excel_importer: Iniciando importacion de maestro Excel: file=702bb5ed-0128-4c02-b580-3574c50e21eb_tmpoqp5kq85.xlsx dry_run=True user=1
+2026-11-29 19:41:23,915 [INFO] apps.data_imports.services.excel_importer: Importacion finalizada: job=614573f8-7fd1-410f-952b-0ad1b3df8e2b status=SUCCESS rows=1 created=3 updated=0 skipped=0 errors=0 warnings=5
+...........2026-11-29 19:41:24,332 [WARNING] django.request: Forbidden: /api/v1/geo/assets/
+.2026-11-29 19:41:24,341 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+.2026-11-29 19:41:24,350 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+...2026-11-29 19:41:24,379 [WARNING] django.request: Forbidden: /api/v1/iot/components/1/on/
+.2026-11-29 19:41:24,381 [WARNING] django.request: Unauthorized: /api/v1/iot/components/
+.........2026-11-29 19:41:24,469 [WARNING] django.request: Not Found: /api/v1/operations/tasks/999999/evidences/
+..2026-11-29 19:41:24,520 [WARNING] django.request: Bad Request: /api/v1/operations/tasks/1/evidences/
+2026-11-29 19:41:24,534 [WARNING] django.request: Bad Request: /api/v1/operations/tasks/1/evidences/
+.2026-11-29 19:41:24,555 [WARNING] django.request: Forbidden: /api/v1/operations/tasks/1/evidences/
+2026-11-29 19:41:24,556 [WARNING] django.request: Forbidden: /api/v1/operations/tasks/1/comments/
+..2026-11-29 19:41:24,627 [WARNING] django.request: Bad Request: /api/v1/operations/tasks/1/transition/
+.....2026-11-29 19:41:24,834 [WARNING] django.request: Bad Request: /api/v1/operations/tasks/1/close/
+.....2026-11-29 19:41:25,046 [WARNING] django.request: Forbidden: /api/v1/operations/tasks/
+.2026-11-29 19:41:25,061 [WARNING] django.request: Forbidden: /api/v1/operations/tasks/
+.2026-11-29 19:41:25,103 [WARNING] django.request: Bad Request: /api/v1/operations/tasks/1/
+..2026-11-29 19:41:25,252 [WARNING] django.request: Bad Request: /api/v1/parcelas/
+.2026-11-29 19:41:25,259 [WARNING] django.request: Bad Request: /api/v1/parcelas/1/
+.2026-11-29 19:41:25,268 [WARNING] django.request: Bad Request: /api/v1/parcelas/
+......2026-11-29 19:41:25,315 [WARNING] django.request: Unauthorized: /api/v1/personas/options/
+2026-11-29 19:41:25,322 [WARNING] django.request: Forbidden: /api/v1/personas/options/
+..
+----------------------------------------------------------------------
+Ran 78 tests in 2.354s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 78 test(s).
+System check identified no issues (0 silenced).
+Procesando import job 6c562ffa-650a-4bf3-b57f-8ccd0a81ce23 (tmp9avnr684.xlsx)
+Import job 6c562ffa-650a-4bf3-b57f-8ccd0a81ce23 finalizado: status=SUCCESS, inserted=3, updated=0, skipped=0, errors=0
+Jobs procesados: 1

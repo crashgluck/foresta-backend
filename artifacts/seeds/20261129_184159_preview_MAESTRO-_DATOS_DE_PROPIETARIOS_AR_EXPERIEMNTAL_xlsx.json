@@ -1,0 +1,1409 @@
+{
+  "generated_at": "2026-11-29T21:40:46.737200+00:00",
+  "source_file": "MAESTRO- DATOS DE PROPIETARIOS AR EXPERIEMNTAL.xlsx",
+  "source_path": "C:\\Users\\cristobal\\Programacion\\comunidad\\foresta-backend\\MAESTRO- DATOS DE PROPIETARIOS AR EXPERIEMNTAL.xlsx",
+  "source_hash": "70e9aa22d528f286fb06c3fa7b0c5f395a7f531996f394ee70a30647b97d7560",
+  "mode": "preview",
+  "profile": "full",
+  "selected_sheets": [
+    "Datos_Propietarios",
+    "OTROS DUEÑOS",
+    "RESIDENTES",
+    "PPU_LOGOS",
+    "Mora GC",
+    "DESUDAS AyS",
+    "MORA CONVENIO",
+    "Multas-Convenios impagas",
+    "Cortes Vigentes",
+    "HISTORICO AYS",
+    "ANOTACIONES",
+    "OBRAS"
+  ],
+  "thresholds": {
+    "max_errors": 0,
+    "max_warnings": null
+  },
+  "structure": {
+    "available_sheets": [
+      "Buscar",
+      "ANOTACIONES",
+      "Datos_Propietarios",
+      "AGUAS Y SERVICIOS",
+      "Cortes Vigentes",
+      "Mora GC",
+      "HISTORICO AYS",
+      "OBRAS",
+      "OTROS DUEÑOS",
+      "PPU_LOGOS",
+      "MORA CONVENIO",
+      "DESUDAS AyS",
+      "RESIDENTES",
+      "Multas-Convenios impagas"
+    ],
+    "selected_unknown_sheets": [],
+    "checks": [
+      {
+        "sheet_name": "Datos_Propietarios",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "nombre completo",
+          "rut"
+        ],
+        "missing_keywords": [],
+        "header_row": 1,
+        "row_count": 1302,
+        "excel_reported_row_count": 1303,
+        "columns": [
+          "parcela",
+          "nombre completo",
+          "rut",
+          "dv",
+          "telefono fijo",
+          "telefono movil",
+          "e mail",
+          "obs esp",
+          "arriendoms esp"
+        ]
+      },
+      {
+        "sheet_name": "OTROS DUEÑOS",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [],
+        "missing_keywords": [],
+        "header_row": 1,
+        "row_count": 115,
+        "excel_reported_row_count": 115,
+        "columns": []
+      },
+      {
+        "sheet_name": "RESIDENTES",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "residente"
+        ],
+        "missing_keywords": [],
+        "header_row": 2,
+        "row_count": 207,
+        "excel_reported_row_count": 207,
+        "columns": [
+          "parcela",
+          "observaciones",
+          "lote",
+          "residente"
+        ]
+      },
+      {
+        "sheet_name": "PPU_LOGOS",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "ppu"
+        ],
+        "missing_keywords": [],
+        "header_row": 1,
+        "row_count": 265,
+        "excel_reported_row_count": 265,
+        "columns": [
+          "parcela",
+          "ppu",
+          "fecha",
+          "codigo",
+          "tipo",
+          "color",
+          "marca",
+          "nombre",
+          "parcela2"
+        ]
+      },
+      {
+        "sheet_name": "Mora GC",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "mora cg uf",
+          "total pesos"
+        ],
+        "missing_keywords": [],
+        "header_row": 4,
+        "row_count": 315,
+        "excel_reported_row_count": 315,
+        "columns": [
+          "parcela",
+          "nombre completo",
+          "n gastos comunes",
+          "mora cg uf",
+          "interes mora uf",
+          "total uf",
+          "total pesos"
+        ]
+      },
+      {
+        "sheet_name": "DESUDAS AyS",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "total deuda"
+        ],
+        "missing_keywords": [],
+        "header_row": 1,
+        "row_count": 466,
+        "excel_reported_row_count": 466,
+        "columns": [
+          "parcela",
+          "ejecutiva",
+          "a s n boletas",
+          "a s total",
+          "agua n boletas",
+          "agua total",
+          "luz n boletas",
+          "luz total",
+          "convenios",
+          "anticipos",
+          "total deuda",
+          "comentarios"
+        ]
+      },
+      {
+        "sheet_name": "MORA CONVENIO",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "total mora"
+        ],
+        "missing_keywords": [],
+        "header_row": 1,
+        "row_count": 300,
+        "excel_reported_row_count": 792,
+        "columns": [
+          "parcela",
+          "cobranza",
+          "n gc",
+          "total pesos",
+          "saldo convenios",
+          "anticipo",
+          "total mora"
+        ]
+      },
+      {
+        "sheet_name": "Multas-Convenios impagas",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "empresa",
+          "saldo monto"
+        ],
+        "missing_keywords": [],
+        "header_row": 1,
+        "row_count": 19,
+        "excel_reported_row_count": 19,
+        "columns": [
+          "parcela",
+          "emision",
+          "empresa",
+          "tipo",
+          "vencimiento",
+          "detalle",
+          "saldo monto"
+        ]
+      },
+      {
+        "sheet_name": "Cortes Vigentes",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "cliente",
+          "estado"
+        ],
+        "missing_keywords": [],
+        "header_row": 4,
+        "row_count": 122,
+        "excel_reported_row_count": 122,
+        "columns": [
+          "cliente",
+          "te1 vencimiento",
+          "estado",
+          "fecha",
+          "corte luz",
+          "corte ap"
+        ]
+      },
+      {
+        "sheet_name": "HISTORICO AYS",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "solicitante",
+          "descripcion"
+        ],
+        "missing_keywords": [],
+        "header_row": 2,
+        "row_count": 8438,
+        "excel_reported_row_count": 8438,
+        "columns": [
+          "parcela",
+          "no orden",
+          "solicitante",
+          "realizado",
+          "descripcion",
+          "fecha ingreso",
+          "fecha ejecucion",
+          "ejecutante",
+          "lugar de corte o reposicion",
+          "obvervaciones"
+        ]
+      },
+      {
+        "sheet_name": "ANOTACIONES",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela",
+          "fecha",
+          "anotacion"
+        ],
+        "missing_keywords": [],
+        "header_row": 1,
+        "row_count": 3047,
+        "excel_reported_row_count": 1048575,
+        "columns": [
+          "parcela",
+          "fecha",
+          "anotacion observacion"
+        ]
+      },
+      {
+        "sheet_name": "OBRAS",
+        "exists": true,
+        "header_found": true,
+        "required_keywords": [
+          "parcela n",
+          "cortafuego",
+          "limpieza"
+        ],
+        "missing_keywords": [],
+        "header_row": 3,
+        "row_count": 945,
+        "excel_reported_row_count": 946,
+        "columns": [
+          "parcela n",
+          "deshabitada",
+          "cercada",
+          "sucia",
+          "casas",
+          "otra const",
+          "cumplen",
+          "cortafuego",
+          "limpieza",
+          "foco incend",
+          "atributo kpi",
+          "kpi",
+          "estado actual",
+          "n rol",
+          "certificado obras",
+          "permiso dom"
+        ]
+      }
+    ],
+    "processable_sheets": [
+      "Datos_Propietarios",
+      "OTROS DUEÑOS",
+      "RESIDENTES",
+      "PPU_LOGOS",
+      "Mora GC",
+      "DESUDAS AyS",
+      "MORA CONVENIO",
+      "Multas-Convenios impagas",
+      "Cortes Vigentes",
+      "HISTORICO AYS",
+      "ANOTACIONES",
+      "OBRAS"
+    ],
+    "is_structurally_valid": true
+  },
+  "preview_job": {
+    "id": "855707fb-eecc-4fa8-b073-0f762c59182c",
+    "status": "PARTIAL",
+    "dry_run": true,
+    "source_file": "MAESTRO- DATOS DE PROPIETARIOS AR EXPERIEMNTAL.xlsx",
+    "source_hash": "70e9aa22d528f286fb06c3fa7b0c5f395a7f531996f394ee70a30647b97d7560",
+    "started_at": "2026-11-29T21:41:00.800739+00:00",
+    "finished_at": "2026-11-29T21:41:59.114295+00:00",
+    "totals": {
+      "inserted": 1056,
+      "updated": 1619,
+      "skipped": 11862,
+      "errors": 1771,
+      "warnings": 3468
+    },
+    "summary": {
+      "total_rows_read": 15541,
+      "total_valid": 13770,
+      "total_imported": 2675,
+      "total_new": 1056,
+      "total_updated": 1619,
+      "total_skipped": 11862,
+      "total_errors": 1771,
+      "total_warnings": 3468,
+      "fatal_errors": 0,
+      "row_actions": {
+        "UPDATED": 1619,
+        "SKIPPED": 11862,
+        "CREATED": 1056,
+        "ERROR": 1771,
+        "WARNING": 1409
+      }
+    },
+    "sheet_results": [
+      {
+        "sheet_name": "ANOTACIONES",
+        "status": "PARTIAL",
+        "rows_read": 3047,
+        "inserted": 15,
+        "updated": 0,
+        "skipped": 2882,
+        "errors": 150,
+        "warnings": 1668,
+        "summary": "rows=3047, inserted=15, updated=0, skipped=2882, errors=150, warnings=1668"
+      },
+      {
+        "sheet_name": "Cortes Vigentes",
+        "status": "PARTIAL",
+        "rows_read": 122,
+        "inserted": 29,
+        "updated": 0,
+        "skipped": 78,
+        "errors": 15,
+        "warnings": 10,
+        "summary": "rows=122, inserted=29, updated=0, skipped=78, errors=15, warnings=10"
+      },
+      {
+        "sheet_name": "DESUDAS AyS",
+        "status": "PARTIAL",
+        "rows_read": 466,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 0,
+        "errors": 466,
+        "warnings": 0,
+        "summary": "rows=466, inserted=0, updated=0, skipped=0, errors=466, warnings=0"
+      },
+      {
+        "sheet_name": "Datos_Propietarios",
+        "status": "PARTIAL",
+        "rows_read": 1302,
+        "inserted": 85,
+        "updated": 663,
+        "skipped": 1030,
+        "errors": 243,
+        "warnings": 401,
+        "summary": "rows=1302, inserted=85, updated=663, skipped=1030, errors=243, warnings=401"
+      },
+      {
+        "sheet_name": "HISTORICO AYS",
+        "status": "PARTIAL",
+        "rows_read": 8438,
+        "inserted": 572,
+        "updated": 0,
+        "skipped": 6979,
+        "errors": 887,
+        "warnings": 1175,
+        "summary": "rows=8438, inserted=572, updated=0, skipped=6979, errors=887, warnings=1175"
+      },
+      {
+        "sheet_name": "MORA CONVENIO",
+        "status": "SUCCESS",
+        "rows_read": 300,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 300,
+        "errors": 0,
+        "warnings": 194,
+        "summary": "rows=300, inserted=0, updated=0, skipped=300, errors=0, warnings=194"
+      },
+      {
+        "sheet_name": "Mora GC",
+        "status": "SUCCESS",
+        "rows_read": 315,
+        "inserted": 315,
+        "updated": 0,
+        "skipped": 0,
+        "errors": 0,
+        "warnings": 0,
+        "summary": "rows=315, inserted=315, updated=0, skipped=0, errors=0, warnings=0"
+      },
+      {
+        "sheet_name": "Multas-Convenios impagas",
+        "status": "SUCCESS",
+        "rows_read": 19,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 19,
+        "errors": 0,
+        "warnings": 10,
+        "summary": "rows=19, inserted=0, updated=0, skipped=19, errors=0, warnings=10"
+      },
+      {
+        "sheet_name": "OBRAS",
+        "status": "PARTIAL",
+        "rows_read": 945,
+        "inserted": 0,
+        "updated": 935,
+        "skipped": 0,
+        "errors": 10,
+        "warnings": 0,
+        "summary": "rows=945, inserted=0, updated=935, skipped=0, errors=10, warnings=0"
+      },
+      {
+        "sheet_name": "OTROS DUEÑOS",
+        "status": "SUCCESS",
+        "rows_read": 115,
+        "inserted": 36,
+        "updated": 1,
+        "skipped": 126,
+        "errors": 0,
+        "warnings": 7,
+        "summary": "rows=115, inserted=36, updated=1, skipped=126, errors=0, warnings=7"
+      },
+      {
+        "sheet_name": "PPU_LOGOS",
+        "status": "SUCCESS",
+        "rows_read": 265,
+        "inserted": 4,
+        "updated": 20,
+        "skipped": 241,
+        "errors": 0,
+        "warnings": 3,
+        "summary": "rows=265, inserted=4, updated=20, skipped=241, errors=0, warnings=3"
+      },
+      {
+        "sheet_name": "RESIDENTES",
+        "status": "SUCCESS",
+        "rows_read": 207,
+        "inserted": 0,
+        "updated": 0,
+        "skipped": 207,
+        "errors": 0,
+        "warnings": 0,
+        "summary": "rows=207, inserted=0, updated=0, skipped=207, errors=0, warnings=0"
+      }
+    ],
+    "issues_sample": [
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 6,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 7,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 8,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 9,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 17,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 18,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 19,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 21,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 23,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 24,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 25,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 26,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 27,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 29,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 33,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 37,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 38,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 39,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 40,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 41,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 51,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 52,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 57,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 58,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 59,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 60,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 61,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 63,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 64,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 65,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 70,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 77,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 78,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 82,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 83,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 85,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 86,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 88,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 89,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 90,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 91,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 92,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 96,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 97,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 104,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 105,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 106,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 107,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 108,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 109,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "26-02-2023\n\n03-03-2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 110,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 117,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 118,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 119,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 120,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 123,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 124,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 125,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 126,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 127,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 128,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 129,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 131,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 132,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 133,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 134,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 135,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 141,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 142,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 143,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 144,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 145,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 146,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 148,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 149,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 150,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 152,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 153,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 154,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 160,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 165,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 166,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 167,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 168,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 169,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 170,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 171,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 174,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 175,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 177,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 178,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 181,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 190,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 193,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 194,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Historico Reclamo"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 196,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 197,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 198,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 199,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Notificacion"
+      },
+      {
+        "severity": "WARNING",
+        "sheet_name": "ANOTACIONES",
+        "row_number": 200,
+        "column_name": "FECHA",
+        "error_code": "invalid_date",
+        "message": "Fecha invalida en FECHA",
+        "raw_value": "Antes 2023"
+      }
+    ]
+  },
+  "commit_job": null,
+  "backup": {},
+  "gate_errors": [
+    "Job 855707fb-eecc-4fa8-b073-0f762c59182c supera max-errors: 1771 > 0"
+  ]
+}

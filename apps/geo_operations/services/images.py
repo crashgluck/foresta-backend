@@ -29,11 +29,14 @@ def process_geo_asset_photo(uploaded_file) -> ProcessedGeoImage:
     except ImportError as exc:
         raise serializers.ValidationError('Pillow no esta instalado; no se pudo procesar la imagen.') from exc
 
+    if uploaded_file.size > 20 * 1024 * 1024:
+        raise serializers.ValidationError('La fotografía supera el máximo de 20 MB.')
+
     original_name = Path(getattr(uploaded_file, 'name', '') or 'foto').name
     try:
         image = Image.open(uploaded_file)
         image = ImageOps.exif_transpose(image)
-    except (UnidentifiedImageError, OSError) as exc:
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise serializers.ValidationError('La foto no pudo leerse. Sube una imagen tomada desde el telefono o un JPG/PNG valido.') from exc
 
     if image.mode not in {'RGB', 'RGBA'}:
