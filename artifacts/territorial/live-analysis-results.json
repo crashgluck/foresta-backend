@@ -1,0 +1,73 @@
+{
+  "checked_at": "2026-12-12T04:22:27.630974+00:00",
+  "checks": [
+    {
+      "name": "Real Copernicus hydrology",
+      "pass": true,
+      "result": {
+        "job_id": "39b20078-d159-4020-a515-f0a2f6c27308",
+        "dataset_id": "3dc6cf8e-ce29-45e2-93d9-7764ddb6f482",
+        "source": "Copernicus DEM GLO-30 · 2021 release",
+        "dataset_checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+        "status": "COMPLETED",
+        "result": {
+          "hydrology_products_version": 6,
+          "water_signature": "24d09fa593b86c5979a7dfbe6acffe9a29b0ad3b2375c927901e40ee81cada1e",
+          "method": "D8 sobre DEM original · depresiones y agua preservadas / EPSG:32719",
+          "resolution_m": 30,
+          "rainfall_mm": 50,
+          "runoff_coefficient": 0.35,
+          "stream_threshold_ha": 25,
+          "boundary_condition": "Cuencas truncadas al borde del DEM; contribución exterior a este recorte desconocida.",
+          "summary": {
+            "cells": 420291,
+            "outlet_total_cells": 420291,
+            "streams": 541,
+            "water_polygons": 5,
+            "continuous_paths": 80,
+            "paths_to_water": 5,
+            "uphill_edges": 0,
+            "basins": 272,
+            "road_crossings": 0,
+            "max_fill_m": 5.14
+          },
+          "limitations": [
+            "Escurrimiento topográfico potencial; no simulación hidráulica.",
+            "El volumen C·P·A no estima caudal, profundidad, velocidad ni inundación.",
+            "DEM/DSM no resuelve alcantarillas, canales pequeños ni vegetación permeable.",
+            "Intersecciones y erosión son candidatos para inspección en terreno."
+          ],
+          "elapsed_seconds": 19.639,
+          "dataset_checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+          "algorithm_version": "foresta-territorial-1"
+        }
+      }
+    },
+    {
+      "name": "Real Copernicus viewshed",
+      "pass": true,
+      "result": {
+        "job_id": "bcf4620f-1f2d-44c9-b5cb-c3a9618b514c",
+        "dataset_id": "3dc6cf8e-ce29-45e2-93d9-7764ddb6f482",
+        "source": "Copernicus DEM GLO-30 · 2021 release",
+        "dataset_checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+        "status": "COMPLETED",
+        "result": {
+          "method": "Línea de visión raster con curvatura terrestre y refracción 0.13",
+          "resolution_m": 60,
+          "summary": {
+            "visible_cells": 1435,
+            "hidden_cells": 526
+          },
+          "limitations": [
+            "Cobertura potencial limitada por la resolución del DEM.",
+            "No modela óptica, meteorología ni detectabilidad de humo; árboles/edificios no resueltos."
+          ],
+          "elapsed_seconds": 0.097,
+          "dataset_checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+          "algorithm_version": "foresta-territorial-1"
+        }
+      }
+    }
+  ]
+}

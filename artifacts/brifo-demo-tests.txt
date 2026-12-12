@@ -1,0 +1,35 @@
+Creating test database for alias 'default'...
+
+......2026-12-05 18:31:33,959 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+.2026-12-05 18:31:34,037 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/2/
+.2026-12-05 18:31:34,063 [WARNING] django.request: Bad Request: /api/v1/brifo/import/
+.2026-12-05 18:31:34,069 [WARNING] django.request: Bad Request: /api/v1/brifo/sectors/
+2026-12-05 18:31:34,074 [WARNING] django.request: Bad Request: /api/v1/brifo/sectors/
+.2026-12-05 18:31:34,081 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+2026-12-05 18:31:34,086 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+2026-12-05 18:31:34,194 [WARNING] django.request: Bad Request: /api/v1/brifo/photos/
+.2026-12-05 18:31:34,218 [WARNING] django.request: Bad Request: /api/v1/brifo/import/
+..2026-12-05 18:31:34,250 [WARNING] django.request: Forbidden: /api/v1/brifo/sectors/1/
+2026-12-05 18:31:34,255 [WARNING] django.request: Bad Request: /api/v1/brifo/incidents/1/
+.2026-12-05 18:31:34,273 [WARNING] django.request: Bad Request: /api/v1/brifo/sectors/1/
+.2026-12-05 18:31:34,277 [WARNING] django.request: Forbidden: /api/v1/brifo/sectors/
+2026-12-05 18:31:34,283 [WARNING] django.request: Unauthorized: /api/v1/brifo/elements/
+....2026-12-05 18:31:34,402 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+.2026-12-05 18:31:34,428 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+...2026-12-05 18:31:34,517 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+2026-12-05 18:31:34,552 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+.2026-12-05 18:31:34,566 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+2026-12-05 18:31:34,618 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/2/
+.2026-12-05 18:31:34,642 [WARNING] django.request: Bad Request: /api/v1/brifo/sectors/
+...2026-12-05 18:31:34,768 [WARNING] django.request: Bad Request: /api/v1/brifo/incidents/1/
+...2026-12-05 18:31:34,848 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/
+.2026-12-05 18:31:34,881 [WARNING] django.request: Bad Request: /api/v1/brifo/elements/1/
+..
+----------------------------------------------------------------------
+Ran 34 tests in 1.370s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 34 test(s).
+System check identified no issues (0 silenced).

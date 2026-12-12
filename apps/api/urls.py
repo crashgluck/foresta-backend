@@ -79,6 +79,8 @@ router.register('audits/events', AuditEventLogViewSet, basename='audit-events')
 router.register('audits/sessions', UserSessionLogViewSet, basename='audit-sessions')
 
 urlpatterns = [
+    path('territorial/', include('apps.territorial.urls')),
+    path('brifo/', include('apps.brifo.urls')),
     # Backward compatibility:
     # some legacy clients hit POST /imports/jobs/{id}/ expecting detail polling.
     # Accept POST as retrieve to avoid 405 during long-running import monitoring.

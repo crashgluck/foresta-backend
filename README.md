@@ -344,6 +344,8 @@ Dashboard:
 
 ## 15. Mejoras futuras sugeridas
 
+El módulo integrado **BRIFO – Gestión de Emergencias** tiene su [manual, API e instrucciones de despliegue](docs/brifo.md). Inicialización: `python manage.py migrate brifo` y `python manage.py seed_brifo` (admite `--dry-run`).
+
 1. Versionado formal de API (`/api/v2`) cuando haya cambios breaking.
 2. Historial de cambios detallado por entidad (event sourcing ligero o django-simple-history).
 3. Celery + Redis solo si mas adelante se migra desde cPanel a un servidor con workers persistentes.

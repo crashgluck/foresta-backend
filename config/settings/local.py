@@ -2,6 +2,9 @@ from .base import *  # noqa
 
 DEBUG = True
 
+# Evaluación local del proveedor público. Producción conserva su configuración explícita.
+OPEN_METEO_MODE = os.getenv('OPEN_METEO_MODE', 'noncommercial')
+
 # En desarrollo local trabajamos siempre con SQLite para evitar tocar MySQL/cPanel por accidente.
 DATABASES = {
     'default': {

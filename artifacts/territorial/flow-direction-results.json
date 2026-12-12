@@ -1,0 +1,15 @@
+{
+  "job": "39b20078-d159-4020-a515-f0a2f6c27308",
+  "directed_reaches": 541,
+  "checked_D8_edges": 10385,
+  "wrong_edges": 0,
+  "all_raster_edges_checked": 414483,
+  "uphill_edges": 0,
+  "continuous_paths": 80,
+  "paths_to_mapped_water": 5,
+  "water_polygons": 5,
+  "all_paths_follow_D8_and_end_at_terminal": true,
+  "mass_conservation": true,
+  "accumulation_polygons": 1158,
+  "depression_polygons": 273
+}

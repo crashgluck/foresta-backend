@@ -1,0 +1,32 @@
+Creating test database for alias 'default'...
+
+2026-12-11 22:58:41,582 [WARNING] django.request: Not Found: /api/v1/territorial/terrain/32bcc7bd-cd34-43aa-9435-f2f7dea86659/9/0/0/
+.2026-12-11 22:58:41,650 [WARNING] django.request: Bad Request: /api/v1/territorial/uploads/
+2026-12-11 22:58:41,654 [WARNING] django.request: Bad Request: /api/v1/territorial/uploads/
+.2026-12-11 22:58:41,688 [WARNING] django.request: Unauthorized: /api/v1/territorial/vectors/b1a3a218-db87-4947-b79d-36247ad5320a/
+.2026-12-11 22:58:41,712 [WARNING] django.request: Not Found: /api/v1/territorial/jobs/961e9011-67a4-4868-8a07-0a82938199dc/
+..2026-12-11 22:58:41,751 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-11 22:58:41,756 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-11 22:58:41,763 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-11 22:58:41,765 [WARNING] django.request: Bad Request: /api/v1/territorial/weather/
+2026-12-11 22:58:41,766 [WARNING] django.request: Bad Request: /api/v1/territorial/satellite/
+...2026-12-11 22:58:41,803 [WARNING] django.request: Forbidden: /api/v1/territorial/jobs/
+..2026-12-11 22:58:43,880 [WARNING] django.request: Forbidden: /api/v1/territorial/scenarios/c9252f75-40b9-4f32-81f1-ba3566f46416/
+.2026-12-11 22:58:43,896 [WARNING] django.request: Unauthorized: /api/v1/territorial/manifest/
+2026-12-11 22:58:43,898 [WARNING] django.request: Unauthorized: /api/v1/territorial/layers/parcels/
+2026-12-11 22:58:43,900 [WARNING] django.request: Unauthorized: /api/v1/territorial/weather/
+2026-12-11 22:58:43,902 [WARNING] django.request: Unauthorized: /api/v1/territorial/preferences/
+2026-12-11 22:58:43,903 [WARNING] django.request: Unauthorized: /api/v1/territorial/jobs/
+2026-12-11 22:58:43,905 [WARNING] django.request: Unauthorized: /api/v1/territorial/scenarios/
+.2026-12-11 22:58:43,919 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-11 22:58:43,924 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+.2026-12-11 22:58:43,937 [ERROR] django.request: Service Unavailable: /api/v1/territorial/weather/
+.......
+----------------------------------------------------------------------
+Ran 20 tests in 2.461s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 20 test(s).
+System check identified no issues (0 silenced).

@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-12-12T02:00:58.370322+00:00",
+  "checks": [
+    {
+      "name": "Real Sentinel-2 composites and indices",
+      "pass": false,
+      "error": "Error de procesamiento. Revisa el registro del worker."
+    }
+  ]
+}
