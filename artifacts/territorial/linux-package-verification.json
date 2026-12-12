@@ -1,0 +1,13 @@
+﻿{
+  "pass": true,
+  "system": "Linux",
+  "python": "3.10.12",
+  "width": 620,
+  "height": 719,
+  "minimum": 2.6500000953674316,
+  "maximum": 1065.3900146484375,
+  "files": [
+    "heightmap.json.gz",
+    "HILLSHADE.png"
+  ]
+}

@@ -41,6 +41,21 @@ if __name__ == '__main__':
             ParcelMapGeometry.objects.get_or_create(parcela=parcel, defaults={'coordinates': json.loads(coordinates), 'source_label': label})
             count += 1
         source.close()
+        if count == 0 and (ROOT / 'data.json').is_file():
+            # This checkout has no operational geometries, but an existing local export does.
+            # Read only parcel codes and polygons; never import the fixture or personal records.
+            exported = json.loads((ROOT / 'data.json').read_text(encoding='utf-8-sig'))
+            codes = {r['pk']: r['fields']['codigo_parcela'] for r in exported if r['model'] == 'parcels.parcel'}
+            for record in exported:
+                if record['model'] != 'maps_app.parcelmapgeometry':
+                    continue
+                fields = record['fields']
+                if not fields.get('coordinates') or fields['parcela'] not in codes:
+                    continue
+                parcel, _ = Parcel.objects.get_or_create(codigo_parcela=codes[fields['parcela']])
+                ParcelMapGeometry.objects.get_or_create(parcela=parcel, defaults={
+                    'coordinates': fields['coordinates'], 'source_label': 'Cartografía existente (exportación local)'})
+                count += 1
         (settings.QA_ROOT / 'session.json').write_text(json.dumps({'password': password}), encoding='utf-8')
         print(f'QA aislado preparado: {count} geometrías reales, sin datos personales.')
     else:

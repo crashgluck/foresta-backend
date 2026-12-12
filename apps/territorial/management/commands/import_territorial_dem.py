@@ -1,5 +1,6 @@
 import math
 import os
+import uuid
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode
@@ -28,8 +29,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         try:
             from apps.territorial.processing import ingest_raster
-            bbox = options['bbox'] or [DEFAULT_BBOX[0] - options['buffer_deg'], DEFAULT_BBOX[1] - options['buffer_deg'],
-                DEFAULT_BBOX[2] + options['buffer_deg'], DEFAULT_BBOX[3] + options['buffer_deg']]
+            from apps.territorial.extent import territory_bbox
+            bbox = options['bbox'] or territory_bbox(options['buffer_deg'])
             if not all(math.isfinite(v) for v in bbox) or not bbox[0] < bbox[2] or not bbox[1] < bbox[3]:
                 raise CommandError('BBox inválido.')
             source_url, license_label = '', 'Licencia del levantamiento: confirmar con su titular'
@@ -45,7 +46,7 @@ class Command(BaseCommand):
                 # Credentials are never persisted or printed.
                 query = {'demtype': options['demtype'], 'west': bbox[0], 'south': bbox[1], 'east': bbox[2], 'north': bbox[3],
                     'outputFormat': 'GTiff', 'API_Key': api_key}
-                path = data_root() / 'sources' / f'opentopography-{options["demtype"]}-foresta.tif'
+                path = data_root() / 'sources' / str(uuid.uuid4()) / f'opentopography-{options["demtype"]}-foresta.tif'
                 self.download('https://portal.opentopography.org/API/globaldem?' + urlencode(query), path)
                 source = 'OpenTopography ' + options['demtype']
                 source_url = 'https://portal.opentopography.org/apidocs/'
@@ -71,6 +72,9 @@ class Command(BaseCommand):
                 bbox=bbox, resolution_m=options['resolution'], vertical_datum=datum,
                 license_label=license_label,
                 acquired_at=datetime.fromisoformat(options['acquired_at']) if options['acquired_at'] else None)
+            if isinstance(path, Path) and path.is_relative_to(data_root()):
+                row.metadata['original_artifact'] = path.relative_to(data_root()).as_posix()
+                row.save(update_fields=['metadata'])
             self.stdout.write(self.style.SUCCESS(f'Dataset {row.pk}: {row.metadata["width"]} × {row.metadata["height"]}; '
                 f'elevación {row.metadata["min_elevation_m"]}–{row.metadata["max_elevation_m"]} m; bbox {row.bbox}'))
         except ImportError as exc:

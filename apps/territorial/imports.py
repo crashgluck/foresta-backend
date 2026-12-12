@@ -82,6 +82,14 @@ class UploadView(APIView):
                 row.save(update_fields=['artifact'])
             return Response({'dataset_id': str(row.pk), 'status': 'COMPLETED'}, status=201)
         header = upload.read(4)
+        from .administration import processing_enabled
+        from .extent import territory_bbox
+        if not processing_enabled():
+            raise serializers.ValidationError('Procesamiento GIS no habilitado en este servidor. Importa un paquete procesado en tu computador.')
+        try:
+            bbox = territory_bbox(.07)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from None
         if header not in [b'II*\x00', b'MM\x00*', b'II+\x00', b'MM\x00+']:
             raise serializers.ValidationError('Se requiere un TIFF/BigTIFF válido; la extensión no basta.')
         upload.seek(0)
@@ -93,6 +101,6 @@ class UploadView(APIView):
         with path.open('wb') as handle:
             for chunk in upload.chunks():
                 handle.write(chunk)
-        params = {**p, 'acquired_at': p['acquired_at'].isoformat() if p['acquired_at'] else None, 'upload_artifact': relative}
+        params = {**p, 'bbox': bbox, 'acquired_at': p['acquired_at'].isoformat() if p['acquired_at'] else None, 'upload_artifact': relative}
         row = AnalysisJob.objects.create(kind='IMPORT_RASTER', parameters=params, created_by=request.user)
         return Response(JobSerializer(row).data, status=202)

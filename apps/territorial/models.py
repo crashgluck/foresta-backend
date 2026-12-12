@@ -4,6 +4,11 @@ from django.conf import settings
 from django.db import models
 
 
+class TerrainActivation(models.Model):
+    """Singleton lock for atomic DEM activation across Passenger/worker processes."""
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1)
+
+
 class Dataset(models.Model):
     """Derived artifacts only; authoritative community inventory stays in its apps."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

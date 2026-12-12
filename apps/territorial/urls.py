@@ -3,11 +3,15 @@ from rest_framework.routers import DefaultRouter
 from .views import (ManifestView, LayerView, PreferenceView, WeatherView, SatelliteView,
     TerrainTileView, ProfileView, JobViewSet, ScenarioViewSet, SatelliteImageView, VectorDatasetView)
 from .imports import UploadView
+from .administration import TerritorialAdminView, TerritorialAdminAction, DatasetAdminAction
 
 router = DefaultRouter()
 router.register('jobs', JobViewSet, basename='territorial-jobs')
 router.register('scenarios', ScenarioViewSet, basename='territorial-scenarios')
 urlpatterns = [
+    path('admin/', TerritorialAdminView.as_view()),
+    path('admin/datasets/<uuid:dataset_id>/', DatasetAdminAction.as_view()),
+    path('admin/<str:action>/', TerritorialAdminAction.as_view()),
     path('manifest/', ManifestView.as_view()),
     path('layers/<str:layer>/', LayerView.as_view()),
     path('preferences/', PreferenceView.as_view()),

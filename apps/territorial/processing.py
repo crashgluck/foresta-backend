@@ -71,11 +71,11 @@ def ingest_raster(source_path, *, name, kind='DEM', source='Levantamiento local'
         east, south = transform * (width - 0.5, height - 0.5)
         values = np.round(destination, 2)
         digest = hashlib.sha256(values.tobytes() + str((extent, src.crs, kind, vertical_datum)).encode()).hexdigest()
-        existing = Dataset.objects.filter(checksum=digest, active=True).first()
+        existing = Dataset.objects.filter(checksum=digest).first()
         if existing:
             prepare_hillshade(existing)
             return existing
-        row = Dataset.objects.create(name=name, kind=kind, source=source, source_url=source_url,
+        row = Dataset.objects.create(name=name, kind=kind, source=source, source_url=source_url, active=False,
             acquired_at=acquired_at, bbox=[west, south, east, north], resolution_m=resolution_m,
             vertical_datum=vertical_datum, license=license_label, checksum=digest,
             metadata={'source_crs': str(src.crs), 'source_resolution': list(src.res), 'width': width, 'height': height,
@@ -332,11 +332,19 @@ def run_viewshed(job):
 
 
 def execute(job):
+    if job.kind == 'DOWNLOAD_DEM':
+        from .administration import download_dem
+        return download_dem(job)
     if job.kind == 'IMPORT_RASTER':
         p = job.parameters
         row = ingest_raster(str(artifact_path(p['upload_artifact'])), name=p['name'], kind=p['kind'],
             source='Levantamiento importado por usuario', resolution_m=p['resolution_m'], vertical_datum=p['vertical_datum'],
-            acquired_at=datetime.fromisoformat(p['acquired_at']) if p.get('acquired_at') else None)
+            acquired_at=datetime.fromisoformat(p['acquired_at']) if p.get('acquired_at') else None,
+            bbox=p.get('bbox'))
+        row.metadata['original_artifact'] = p['upload_artifact']
+        row.save(update_fields=['metadata'])
+        job.dataset = row
+        job.save(update_fields=['dataset'])
         return {'dataset_id': str(row.pk), 'method': 'GeoTIFF → grilla geográfica validada',
             'resolution_m': row.resolution_m, 'limitations': [row.metadata['limitations']]}
     if job.kind == 'SATELLITE':

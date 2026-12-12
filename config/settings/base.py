@@ -10,6 +10,9 @@ env_path = BASE_DIR / '.env'
 load_dotenv(env_path if env_path.exists() else BASE_DIR / '.env.real')
 logger = logging.getLogger(__name__)
 
+# Persistent private data; never place this directory inside the React build or public_html.
+TERRITORIAL_DATA_ROOT = Path(os.getenv('TERRITORIAL_DATA_ROOT', str(BASE_DIR / '.territorial'))).expanduser()
+
 
 def env_bool(name: str, default: bool = False) -> bool:
     value = os.getenv(name)

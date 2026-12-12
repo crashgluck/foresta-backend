@@ -48,7 +48,9 @@ def run_satellite(job):
     from .providers import satellite_search
 
     p = job.parameters
-    result = satellite_search(p['start'], p['end'], p.get('clouds', 25), source='earthsearch')
+    from .extent import territory_bbox
+    bbox = p.get('bbox') or territory_bbox()
+    result = satellite_search(p['start'], p['end'], p.get('clouds', 25), bbox=bbox, source='earthsearch')
     scenes = result['data']['scenes']
     if not scenes:
         raise ValueError('No hay escenas COG para esa fecha y filtro de nubosidad.')
@@ -56,7 +58,6 @@ def run_satellite(job):
     required = ['red', 'green', 'blue', 'nir', 'swir16', 'swir22', 'scl']
     if any(key not in scene['assets'] for key in required):
         raise ValueError('La escena no contiene todas las bandas y SCL requeridas.')
-    bbox = DEFAULT_BBOX
     resolution = 20
     width = math.ceil((bbox[2] - bbox[0]) * 111320 * math.cos(math.radians((bbox[1] + bbox[3]) / 2)) / resolution)
     height = math.ceil((bbox[3] - bbox[1]) * 111320 / resolution)
@@ -71,9 +72,10 @@ def run_satellite(job):
         'NDMI': normalized_difference(bands['nir'], bands['swir16'], valid),
         'NBR': normalized_difference(bands['nir'], bands['swir22'], valid)}
     digest = hashlib.sha256((scene['id'] + str(bbox) + str(resolution) + 'radiometry-scl-v1').encode()).hexdigest()
-    row = Dataset.objects.filter(checksum=digest, active=True).first()
+    # Each refresh has its own artifacts; publish only after all products are ready.
+    row = None
     if not row:
-        row = Dataset.objects.create(name=f'Sentinel-2 L2A · {scene["datetime"][:10]}', kind='SATELLITE',
+        row = Dataset.objects.create(name=f'Sentinel-2 L2A · {scene["datetime"][:10]}', kind='SATELLITE', active=False,
             source='Copernicus Sentinel-2 / Earth Search COG', source_url='https://earth-search.aws.element84.com/v1/',
             acquired_at=datetime.fromisoformat(scene['datetime'].replace('Z', '+00:00')), bbox=bbox, resolution_m=resolution,
             license='Copernicus Sentinel data, free/full/open access; Earth Search service terms apply', checksum=digest,
@@ -99,7 +101,11 @@ def run_satellite(job):
     np.savez_compressed(root / 'indices.npz', **indices, valid=valid, bbox=np.asarray(bbox))
     # A small AOI PNG is a bounded image (not a full source raster). Larger orthomosaics use a tile pipeline.
     row.metadata.update(statistics=statistics, width=width, height=height)
-    row.save(update_fields=['metadata'])
+    job.refresh_from_db(fields=['cancel_requested'])
+    row.active = not job.cancel_requested
+    row.save(update_fields=['metadata', 'active'])
+    job.dataset = row
+    job.save(update_fields=['dataset'])
     result = {'method': 'Reflectancia L2A + SCL · índices de diferencia normalizada', 'dataset_id': str(row.pk),
         'acquired_at': row.acquired_at.isoformat(), 'summary': {'valid_percent': round(float(valid.mean()) * 100, 1)},
         'statistics': statistics, 'resolution_m': resolution,

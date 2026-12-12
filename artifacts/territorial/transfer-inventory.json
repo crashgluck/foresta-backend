@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-12",
+  "historical_dataset_id": "3dc6cf8e-ce29-45e2-93d9-7764ddb6f482",
+  "historical_checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+  "original_machine_files_available": false,
+  "source_regenerated": true,
+  "operational_sqlite_counts": {
+    "territorial_dataset": 0,
+    "territorial_analysisjob": 0,
+    "maps_app_parcelmapgeometry": 0
+  },
+  "qa_datasets": [
+    {
+      "id": "0bd457c2-1d9c-414e-88f3-a410196c01fb",
+      "name": "Foresta y cuencas circundantes · Copernicus GLO-30",
+      "kind": "DEM",
+      "source": "Copernicus DEM GLO-30 · 2021 release",
+      "resolution_m": 30.0,
+      "bbox": [
+        -71.39094064516128,
+        -32.63066550764951,
+        -71.19365935483872,
+        -32.43753449235049
+      ],
+      "checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+      "artifact": "datasets/0bd457c2-1d9c-414e-88f3-a410196c01fb/heightmap.json.gz",
+      "active": true
+    },
+    {
+      "id": "1a86854c-4887-47e6-b2dd-5ecf0e4b67fb",
+      "name": "Foresta y cuencas circundantes · Copernicus GLO-30",
+      "kind": "DEM",
+      "source": "Copernicus DEM GLO-30 · 2021 release",
+      "resolution_m": 30.0,
+      "bbox": [
+        -71.39094064516128,
+        -32.63066550764951,
+        -71.19365935483872,
+        -32.43753449235049
+      ],
+      "checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+      "artifact": "datasets/1a86854c-4887-47e6-b2dd-5ecf0e4b67fb/heightmap.json.gz",
+      "active": false
+    },
+    {
+      "id": "830ea6ff-8cba-4af3-a8ab-1de6ebcde5af",
+      "name": "Foresta y cuencas circundantes · Copernicus GLO-30",
+      "kind": "DEM",
+      "source": "Copernicus DEM GLO-30 · 2021 release",
+      "resolution_m": 30.0,
+      "bbox": [
+        -71.39094064516128,
+        -32.63066550764951,
+        -71.19365935483872,
+        -32.43753449235049
+      ],
+      "checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+      "artifact": "datasets/830ea6ff-8cba-4af3-a8ab-1de6ebcde5af/heightmap.json.gz",
+      "active": false
+    },
+    {
+      "id": "cd02289d-b955-41d9-817a-797a344fa241",
+      "name": "Foresta y cuencas circundantes · Copernicus GLO-30",
+      "kind": "DEM",
+      "source": "Copernicus DEM GLO-30 · 2021 release",
+      "resolution_m": 30.0,
+      "bbox": [
+        -71.39094064516128,
+        -32.63066550764951,
+        -71.19365935483872,
+        -32.43753449235049
+      ],
+      "checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+      "artifact": "datasets/cd02289d-b955-41d9-817a-797a344fa241/heightmap.json.gz",
+      "active": false
+    },
+    {
+      "id": "11214e3a-f465-46c6-9d48-ca32fb5fda43",
+      "name": "Foresta y cuencas circundantes · Copernicus GLO-30",
+      "kind": "DEM",
+      "source": "Copernicus DEM GLO-30 · 2021 release",
+      "resolution_m": 30.0,
+      "bbox": [
+        -71.39094064516128,
+        -32.63066550764951,
+        -71.19365935483872,
+        -32.43753449235049
+      ],
+      "checksum": "07a0a64c21f738e266a73e9e7a1709a5a3fe1979b4b71f8b698412be67323089",
+      "artifact": "datasets/11214e3a-f465-46c6-9d48-ca32fb5fda43/heightmap.json.gz",
+      "active": false
+    }
+  ],
+  "qa_jobs": 0,
+  "files": [
+    {
+      "path": "artifacts/territorial/private/data/datasets/11214e3a-f465-46c6-9d48-ca32fb5fda43/heightmap.json.gz",
+      "bytes": 1456038,
+      "sha256": "a1439b03161c9f8e8021bb43a34efb54c685bf530159a861d5b9b38999d916d3"
+    },
+    {
+      "path": "artifacts/territorial/private/data/datasets/11214e3a-f465-46c6-9d48-ca32fb5fda43/HILLSHADE.png",
+      "bytes": 235089,
+      "sha256": "51871c395a32912af7944d7792dc3752ecf3a67a6ec104c8cd08623af440f395"
+    },
+    {
+      "path": "artifacts/territorial/private/data/sources/Copernicus_DSM_COG_10_S33_00_W072_00_DEM.tif",
+      "bytes": 23239757,
+      "sha256": "48f07f28c59fcd6bef15ba194e2be2b3c72ae52e75ecf33c316d0f083d8183e7"
+    },
+    {
+      "path": "artifacts/territorial/foresta-dem-cpanel.zip",
+      "bytes": 1692857,
+      "sha256": "92386900d425a5a7a370ef60fb63ef24fc20e447648c22c871ee13f25897d79c"
+    },
+    {
+      "path": "artifacts/territorial/private/cpanel-persistent-data/datasets/0bd457c2-1d9c-414e-88f3-a410196c01fb/heightmap.json.gz",
+      "bytes": 1456038,
+      "sha256": "a1439b03161c9f8e8021bb43a34efb54c685bf530159a861d5b9b38999d916d3"
+    },
+    {
+      "path": "artifacts/territorial/private/cpanel-persistent-data/datasets/0bd457c2-1d9c-414e-88f3-a410196c01fb/HILLSHADE.png",
+      "bytes": 235089,
+      "sha256": "51871c395a32912af7944d7792dc3752ecf3a67a6ec104c8cd08623af440f395"
+    },
+    {
+      "path": "artifacts/territorial/private/cpanel-persistent-data/datasets/1a86854c-4887-47e6-b2dd-5ecf0e4b67fb/heightmap.json.gz",
+      "bytes": 1456038,
+      "sha256": "a1439b03161c9f8e8021bb43a34efb54c685bf530159a861d5b9b38999d916d3"
+    },
+    {
+      "path": "artifacts/territorial/private/cpanel-persistent-data/datasets/1a86854c-4887-47e6-b2dd-5ecf0e4b67fb/HILLSHADE.png",
+      "bytes": 235089,
+      "sha256": "51871c395a32912af7944d7792dc3752ecf3a67a6ec104c8cd08623af440f395"
+    },
+    {
+      "path": "artifacts/territorial/private/cpanel-persistent-data/datasets/830ea6ff-8cba-4af3-a8ab-1de6ebcde5af/heightmap.json.gz",
+      "bytes": 1456038,
+      "sha256": "a1439b03161c9f8e8021bb43a34efb54c685bf530159a861d5b9b38999d916d3"
+    },
+    {
+      "path": "artifacts/territorial/private/cpanel-persistent-data/datasets/830ea6ff-8cba-4af3-a8ab-1de6ebcde5af/HILLSHADE.png",
+      "bytes": 235089,
+      "sha256": "51871c395a32912af7944d7792dc3752ecf3a67a6ec104c8cd08623af440f395"
+    },
+    {
+      "path": "artifacts/territorial/private/cpanel-persistent-data/datasets/cd02289d-b955-41d9-817a-797a344fa241/heightmap.json.gz",
+      "bytes": 1456038,
+      "sha256": "a1439b03161c9f8e8021bb43a34efb54c685bf530159a861d5b9b38999d916d3"
+    },
+    {
+      "path": "artifacts/territorial/private/cpanel-persistent-data/datasets/cd02289d-b955-41d9-817a-797a344fa241/HILLSHADE.png",
+      "bytes": 235089,
+      "sha256": "51871c395a32912af7944d7792dc3752ecf3a67a6ec104c8cd08623af440f395"
+    }
+  ]
+}
