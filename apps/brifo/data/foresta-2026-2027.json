@@ -1,0 +1,370 @@
+{
+  "project": "BRIFO_FORESTA",
+  "season": "2026-2027",
+  "coordinate_system": "IMAGE_PIXEL",
+  "reference_image": {
+    "width": 1052,
+    "height": 924,
+    "origin": "top-left",
+    "georeferenced": false
+  },
+  "validation_status": "preliminary",
+  "sectors": [
+    {
+      "id": "A",
+      "name": "Poniente",
+      "color": "#F47468",
+      "patrol_points": [
+        1,
+        4
+      ],
+      "polygon_pixels": [
+        [
+          160,
+          70
+        ],
+        [
+          405,
+          17
+        ],
+        [
+          470,
+          30
+        ],
+        [
+          465,
+          184
+        ],
+        [
+          434,
+          315
+        ],
+        [
+          462,
+          365
+        ],
+        [
+          442,
+          481
+        ],
+        [
+          321,
+          564
+        ],
+        [
+          177,
+          518
+        ],
+        [
+          146,
+          367
+        ],
+        [
+          192,
+          270
+        ],
+        [
+          207,
+          173
+        ]
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Norte",
+      "color": "#FFC04D",
+      "patrol_points": [
+        2,
+        3
+      ],
+      "polygon_pixels": [
+        [
+          470,
+          131
+        ],
+        [
+          593,
+          140
+        ],
+        [
+          735,
+          176
+        ],
+        [
+          873,
+          230
+        ],
+        [
+          975,
+          285
+        ],
+        [
+          991,
+          335
+        ],
+        [
+          881,
+          356
+        ],
+        [
+          757,
+          308
+        ],
+        [
+          642,
+          291
+        ],
+        [
+          522,
+          310
+        ],
+        [
+          449,
+          278
+        ]
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Centro",
+      "color": "#58B8F5",
+      "patrol_points": [
+        5,
+        9
+      ],
+      "polygon_pixels": [
+        [
+          449,
+          278
+        ],
+        [
+          522,
+          310
+        ],
+        [
+          642,
+          291
+        ],
+        [
+          757,
+          308
+        ],
+        [
+          881,
+          356
+        ],
+        [
+          876,
+          434
+        ],
+        [
+          827,
+          502
+        ],
+        [
+          729,
+          530
+        ],
+        [
+          568,
+          493
+        ],
+        [
+          478,
+          438
+        ],
+        [
+          442,
+          381
+        ]
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Sur",
+      "color": "#C7A0F5",
+      "patrol_points": [
+        6,
+        7,
+        8
+      ],
+      "polygon_pixels": [
+        [
+          881,
+          356
+        ],
+        [
+          991,
+          335
+        ],
+        [
+          982,
+          411
+        ],
+        [
+          951,
+          539
+        ],
+        [
+          935,
+          663
+        ],
+        [
+          937,
+          745
+        ],
+        [
+          956,
+          853
+        ],
+        [
+          872,
+          879
+        ],
+        [
+          795,
+          783
+        ],
+        [
+          746,
+          681
+        ],
+        [
+          764,
+          584
+        ],
+        [
+          812,
+          520
+        ],
+        [
+          827,
+          502
+        ],
+        [
+          876,
+          434
+        ]
+      ]
+    }
+  ],
+  "watch_points": [
+    {
+      "id": 1,
+      "sector": "A",
+      "name": "Cerros norponiente",
+      "geometry": null
+    },
+    {
+      "id": 2,
+      "sector": "B",
+      "name": "Borde norte",
+      "geometry": null
+    },
+    {
+      "id": 3,
+      "sector": "B",
+      "name": "Borde nororiente",
+      "geometry": null
+    },
+    {
+      "id": 4,
+      "sector": "A",
+      "name": "Terrenos abiertos poniente",
+      "geometry": null
+    },
+    {
+      "id": 5,
+      "sector": "C",
+      "name": "Borde sur sector central",
+      "geometry": null
+    },
+    {
+      "id": 6,
+      "sector": "D",
+      "name": "Corredor Ruta 5",
+      "geometry": null
+    },
+    {
+      "id": 7,
+      "sector": "D",
+      "name": "Entorno laguna",
+      "geometry": null
+    },
+    {
+      "id": 8,
+      "sector": "D",
+      "name": "Extremo sur",
+      "geometry": null
+    },
+    {
+      "id": 9,
+      "sector": "C",
+      "name": "Nucleo habitacional central",
+      "geometry": null
+    }
+  ],
+  "water_reserves": [
+    {
+      "id": "E1",
+      "name": "Reserva Poniente",
+      "capacity_liters": 20000,
+      "status": "proposed",
+      "geometry": null
+    },
+    {
+      "id": "E2",
+      "name": "Reserva Centro",
+      "capacity_liters": 30000,
+      "status": "proposed",
+      "geometry": null
+    },
+    {
+      "id": "E3",
+      "name": "Reserva Sur",
+      "capacity_liters": 20000,
+      "status": "proposed",
+      "geometry": null
+    }
+  ],
+  "mobile_resources": [
+    {
+      "id": "A1",
+      "type": "water_truck",
+      "preferred_sectors": [
+        "A",
+        "B"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "A2",
+      "type": "water_truck",
+      "preferred_sectors": [
+        "C",
+        "D"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "R1",
+      "type": "patrol_vehicle",
+      "assignment": "Jefatura BRIFO"
+    },
+    {
+      "id": "R2",
+      "type": "patrol_vehicle",
+      "assignment": "Seguridad"
+    },
+    {
+      "id": "D1",
+      "type": "drone",
+      "assignment": "Vigilancia aerea"
+    },
+    {
+      "id": "D2",
+      "type": "drone",
+      "assignment": "Vigilancia aerea"
+    }
+  ]
+}

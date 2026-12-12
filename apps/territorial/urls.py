@@ -1,0 +1,22 @@
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import (ManifestView, LayerView, PreferenceView, WeatherView, SatelliteView,
+    TerrainTileView, ProfileView, JobViewSet, ScenarioViewSet, SatelliteImageView, VectorDatasetView)
+from .imports import UploadView
+
+router = DefaultRouter()
+router.register('jobs', JobViewSet, basename='territorial-jobs')
+router.register('scenarios', ScenarioViewSet, basename='territorial-scenarios')
+urlpatterns = [
+    path('manifest/', ManifestView.as_view()),
+    path('layers/<str:layer>/', LayerView.as_view()),
+    path('preferences/', PreferenceView.as_view()),
+    path('weather/', WeatherView.as_view()),
+    path('satellite/', SatelliteView.as_view()),
+    path('terrain/<uuid:dataset_id>/<int:z>/<int:x>/<int:y>/', TerrainTileView.as_view()),
+    path('profile/', ProfileView.as_view()),
+    path('uploads/', UploadView.as_view()),
+    path('vectors/<uuid:dataset_id>/', VectorDatasetView.as_view()),
+    path('imagery/<uuid:dataset_id>/<str:product>/', SatelliteImageView.as_view()),
+    path('', include(router.urls)),
+]
