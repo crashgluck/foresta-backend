@@ -6,6 +6,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from apps.territorial.models import AnalysisJob
+from apps.territorial.worker_db import worker_connection_scope, refresh_worker_connections
 
 logger = logging.getLogger(__name__)
 
@@ -19,14 +20,22 @@ class Command(BaseCommand):
         parser.add_argument('--recover-stale', action='store_true', help='Marca fallidos trabajos RUNNING detenidos hace más de dos horas.')
 
     def handle(self, *args, **options):
+        with worker_connection_scope():
+            self.process(options)
+
+    def process(self, options):
         if options['recover_stale']:
-            count = AnalysisJob.objects.filter(status='RUNNING', started_at__lt=timezone.now() - timedelta(hours=2)).update(
+            stale = AnalysisJob.objects.filter(status='RUNNING', started_at__lt=timezone.now() - timedelta(hours=2))
+            if options['job']:
+                stale = stale.filter(pk=options['job'])
+            count = stale.update(
                 status='FAILED', error='Worker interrumpido; vuelve a solicitar el análisis.', finished_at=timezone.now())
             self.stdout.write(f'Recuperados: {count}')
         qs = AnalysisJob.objects.filter(status='PENDING').order_by('created_at')
         if options['job']:
             qs = qs.filter(pk=options['job'])
         for row in list(qs[:max(1, min(options['max_jobs'], 20))]):
+            refresh_worker_connections()
             # Atomic compare-and-set works on SQLite/MySQL/Postgres, without a new queue server.
             claimed = AnalysisJob.objects.filter(pk=row.pk, status='PENDING', cancel_requested=False).update(
                 status='RUNNING', started_at=timezone.now(), progress=5)
@@ -36,7 +45,9 @@ class Command(BaseCommand):
             started = time.monotonic()
             try:
                 from apps.territorial.processing import execute
+                refresh_worker_connections()
                 result = execute(row)
+                refresh_worker_connections()
                 row.refresh_from_db()
                 if row.cancel_requested:
                     row.status = 'CANCELLED'; row.result = {}
@@ -54,6 +65,7 @@ class Command(BaseCommand):
             except Exception:
                 logger.exception('Territorial worker failed for job %s', row.pk)
                 row.status = 'FAILED'; row.error = 'Error de procesamiento. Revisa el registro del worker.'
+            refresh_worker_connections()
             row.finished_at = timezone.now()
             row.save(update_fields=['status', 'result', 'error', 'progress', 'finished_at'])
             self.stdout.write(f'{row.pk} {row.status} {row.error}')

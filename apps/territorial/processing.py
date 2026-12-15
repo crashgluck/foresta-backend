@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from .conf import data_root
 from .models import Dataset
+from .worker_db import refresh_worker_connections
 from .terrain import artifact_path
 
 
@@ -71,6 +72,7 @@ def ingest_raster(source_path, *, name, kind='DEM', source='Levantamiento local'
         east, south = transform * (width - 0.5, height - 0.5)
         values = np.round(destination, 2)
         digest = hashlib.sha256(values.tobytes() + str((extent, src.crs, kind, vertical_datum)).encode()).hexdigest()
+        refresh_worker_connections()
         existing = Dataset.objects.filter(checksum=digest).first()
         if existing:
             prepare_hillshade(existing)
@@ -84,6 +86,7 @@ def ingest_raster(source_path, *, name, kind='DEM', source='Levantamiento local'
                 'limitations': 'DSM satelital: incluye dosel/edificaciones. Cotas con datum declarado; no son levantamiento de obra.'})
         row.artifact = save_json(f'datasets/{row.pk}/heightmap.json.gz', {
             'bbox': row.bbox, 'width': width, 'height': height, 'values': values.ravel().tolist()})
+        refresh_worker_connections()
         row.save(update_fields=['artifact'])
         prepare_hillshade(row)
         return row
@@ -342,6 +345,7 @@ def execute(job):
             acquired_at=datetime.fromisoformat(p['acquired_at']) if p.get('acquired_at') else None,
             bbox=p.get('bbox'))
         row.metadata['original_artifact'] = p['upload_artifact']
+        refresh_worker_connections()
         row.save(update_fields=['metadata'])
         job.dataset = row
         job.save(update_fields=['dataset'])

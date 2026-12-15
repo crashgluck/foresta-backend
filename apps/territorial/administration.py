@@ -14,6 +14,7 @@ from .bundles import import_bundle, export_bundle, activate_dataset, MAX_PACKAGE
 from .conf import data_root, option
 from .extent import territory_bbox
 from .models import Dataset, AnalysisJob
+from .worker_db import refresh_worker_connections
 from .serializers import DatasetSerializer, JobSerializer, SatelliteQuery, FiniteFloat
 from .views import JobThrottle
 from .terrain import artifact_path
@@ -152,6 +153,7 @@ def download_dem(job):
                         vertical_datum='EGM2008 orthometric' if p['demtype'] in ('COP30', 'COP90') else 'EGM96 orthometric',
                         license_label='Términos OpenTopography y licencia del producto seleccionado')
     row.metadata.update(original_artifact=relative, download_bbox=p['bbox'], native_resolution_m=90 if p['demtype']=='COP90' else 30)
+    refresh_worker_connections()
     row.save(update_fields=['metadata'])
     job.dataset = row
     job.save(update_fields=['dataset'])

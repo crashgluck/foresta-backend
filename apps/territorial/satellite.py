@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 
 from .conf import DEFAULT_BBOX
 from .models import Dataset
+from .worker_db import refresh_worker_connections
 from .processing import artifact_path, save_json
 
 ALLOWED_COG_HOSTS = {'sentinel-cogs.s3.us-west-2.amazonaws.com', 'sentinel-cogs.s3.amazonaws.com',
@@ -150,6 +151,7 @@ def run_satellite(job):
     # Each refresh has its own artifacts; publish only after all products are ready.
     row = None
     if not row:
+        refresh_worker_connections()
         row = Dataset.objects.create(name=f'Sentinel-2 L2A · {scene["datetime"][:10]}', kind='SATELLITE', active=False,
             source='Copernicus Sentinel-2 / Earth Search COG', source_url='https://earth-search.aws.element84.com/v1/',
             acquired_at=datetime.fromisoformat(scene['datetime'].replace('Z', '+00:00')), bbox=bbox, resolution_m=10,
@@ -181,6 +183,7 @@ def run_satellite(job):
         transform_10m=np.asarray(tuple(transform10)), transform_20m=np.asarray(tuple(transform)), bbox=np.asarray(bbox))
     # A small AOI PNG is a bounded image (not a full source raster). Larger orthomosaics use a tile pipeline.
     row.metadata.update(statistics=statistics, width=width10, height=height10)
+    refresh_worker_connections()
     job.refresh_from_db(fields=['cancel_requested'])
     row.active = not job.cancel_requested
     row.save(update_fields=['metadata', 'active'])

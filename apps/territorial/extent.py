@@ -6,6 +6,8 @@ from .conf import MAX_BBOX
 
 def territory_bbox(buffer_deg=0):
     from .catalog import geometries
+    from .worker_db import refresh_worker_connections
+    refresh_worker_connections()
     points = [p for feature in geometries('parcels')
               for ring in feature['geometry']['coordinates'] for p in ring]
     if not points:

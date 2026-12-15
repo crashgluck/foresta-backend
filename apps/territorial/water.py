@@ -14,6 +14,8 @@ def water_signature():
 
 
 def water_features():
+    from .worker_db import refresh_worker_connections
+    refresh_worker_connections()
     output = []
     for row in Dataset.objects.filter(kind='VECTOR', active=True):
         if row.metadata.get('semantic_type') != 'waterbodies':

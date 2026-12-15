@@ -168,3 +168,10 @@ Se agrega selección entre viento Meteo y manual, dirección 0–360° con brúj
 La respuesta a velocidad es una hipótesis lineal explícita y editable (referencia inicial 20 km/h), no un modelo físico. El panel muestra tasas efectivas; se puede desactivar la respuesta para usar solo la dirección. Diez pruebas de simulación pasan, incluidas referencia/calma/límites, rotación del frente y cambio de tiempos al aumentar velocidad. ESLint de los archivos nuevos/página/panel sin errores ni advertencias. No se cambió backend.
 
 Playwright con datos reales de Meteo/DEM/NDVI y una zona manual de prueba verifica fuente manual, rumbo oeste/este, velocidad 20/40 km/h y tasa efectiva frontal 10/16 m/min bajo el ejemplo, invalidación de escenario al editar, calma 4/4/4, preparación/reproducción y controles anteriores. Cero excepciones JavaScript. Artefactos frontend: artifacts/territorial/fire-wind-results.json y fire-wind.png (captura revisada), tests/territorial/fireWind.playwright.mjs. No equivale a validación de tasas contra incendios observados.
+
+
+## Corrección de conexiones MySQL en worker — 15 diciembre 2026
+
+La traza productiva muestra 4031 al consultar territorio tras carga GIS y 2013 al guardar el estado de error con la misma conexión. Se añade worker_connection_scope y checkpoints antes de acceso a territorio/catálogo, caché persistente tras red, publicación de productos, importaciones y persistencia de estado. Solo cierran conexiones fuera de transacciones dentro del worker CLI. Se conserva el claim atómico y no hay reintento automático de etapas con efectos.
+
+60 pruebas territoriales pasan, cuatro nuevas: ámbito CLI aislado y respeto de atomic/autocommit=False; restauración de contexto ante excepción; error OperationalError(4031) simulado con guardado FAILED y siguiente trabajo COMPLETED sin reejecutar el primero; recuperación antigua por --job sin cambiar otros trabajos. Evidencia artifacts/territorial/worker-connection-tests.txt. Las pruebas usan SQLite y simulación de desconexión, no reproducen un wait_timeout real en MySQL/cPanel. No se ejecutaron cambios ni trabajos en el hosting desde esta sesión.

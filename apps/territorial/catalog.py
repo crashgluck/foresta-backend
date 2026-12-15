@@ -25,6 +25,8 @@ def feature(identifier, geometry, properties):
 
 
 def geometries(layer, search=''):
+    from .worker_db import refresh_worker_connections
+    refresh_worker_connections()
     if layer == 'parcels':
         assessments = dict(ParcelAssessment.objects.values_list('parcela_id', 'habitability'))
         qs = ParcelMapGeometry.objects.select_related('parcela').filter(parcela__is_deleted=False)

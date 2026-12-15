@@ -120,3 +120,47 @@ Antes de recalcular hidrología, importa polígonos WGS84 válidos desde un arch
 ```
 
 Este comando importa archivos locales y no consulta proveedores. Conserva checksum y dataset separado; la muestra QA usa cinco vías de OpenStreetMap. No migra datos de QA a producción. Los análisis anteriores a v6 no se reutilizan para la animación corregida. Mantener worker activo para procesar las solicitudes nuevas.
+
+
+## Error OPEN_METEO_MODE en producción
+
+El modo noncommercial por defecto de config.settings.local no se aplica a production. El mensaje HTTP 503 indica que el proceso HTTP no recibió un modo reconocido. Se configura en el backend, no en Vite ni en el navegador.
+
+En la configuración de la aplicación Python de cPanel/Passenger, agrega OPEN_METEO_MODE=noncommercial si el uso del servicio corresponde a la modalidad no comercial. Para una cuenta comercial existente usa OPEN_METEO_MODE=customer y OPEN_METEO_API_KEY con su clave. La aplicación también permite selfhosted con OPEN_METEO_SELFHOSTED_URL para un servidor propio. No se contrata ni elige modalidad comercial automáticamente. Condiciones actuales: https://open-meteo.com/en/terms .
+
+Guarda y reinicia la aplicación Python desde el hosting. No basta con recargar el frontend ni abrir otra terminal: el proceso Passenger debe cargar las variables. Alternativamente usa el archivo .env del backend con el modo correspondiente y reinicia. Si existe .env, .env.real no se carga; además las variables ya definidas por el hosting tienen prioridad (load_dotenv override=False). Evita definir valores contradictorios en varios lugares.
+
+Diagnóstico en el entorno Python del hosting, sin imprimir claves:
+
+```sh
+python manage.py shell -c "from django.conf import settings; from apps.territorial.conf import option; print('DEBUG=',settings.DEBUG,'OPEN_METEO_MODE=',option('OPEN_METEO_MODE','disabled'))"
+```
+
+El comando comprueba el entorno de esa terminal; verifica que Passenger reciba la misma configuración. Después de reiniciar, consulta Meteorología desde la aplicación y verifica la respuesta del endpoint weather. No se requiere migración ni compilación frontend para cambiar estas variables. El ejemplo .env.example incluye los nombres con modo deshabilitado hasta configurar la modalidad elegida.
+
+
+## Worker MySQL: desconexión 4031/2013 por inactividad
+
+Los procesos CLI largos no tienen los límites de petición HTTP que renuevan conexiones. El worker ahora usa un ámbito propio de conexiones: las cierra antes/después de etapas largas y antes de persistir estado; Django abre otra al necesitarla. No se repite automáticamente el procesamiento ni una escritura fallida. El ámbito solo se activa al ejecutar process_territorial_jobs; no cierra conexiones de HTTP ni transacciones activas (atomic o autocommit=False).
+
+Actualizar juntos worker_db.py, management/commands/process_territorial_jobs.py, extent.py, catalog.py, water.py, providers.py, satellite.py, processing.py y administration.py. Paquete local artifacts/territorial/worker-mysql-fix.zip, rutas desde la raíz del backend. Respalda esos archivos del hosting, detén los workers que vayas a sustituir y extrae el paquete conservando las rutas apps/territorial. No contiene secretos, migraciones ni base de datos. Iniciar un comando nuevo carga la corrección.
+
+Para el trabajo de la traza, consulta su estado y fecha:
+
+```sh
+python manage.py shell -c "from apps.territorial.models import AnalysisJob; print(list(AnalysisJob.objects.filter(pk='75d4f41e-f8a6-49ad-91ac-7ca98a15a9a8').values('status','started_at','finished_at','error')))"
+```
+
+Si quedó RUNNING, el comando que lo procesaba terminó y no existe otro worker activo sobre ese trabajo, puedes usar recuperación de antiguos (más de dos horas), ahora respetando --job:
+
+```sh
+python manage.py process_territorial_jobs --recover-stale --job 75d4f41e-f8a6-49ad-91ac-7ca98a15a9a8
+```
+
+Si recupera 0 y el fallo es reciente, no lo devuelve a cola. Solo tras confirmar que el worker terminó, una recuperación manual dirigida puede marcar ese registro FAILED para permitir una solicitud nueva desde la interfaz:
+
+```sh
+python manage.py shell -c "from django.utils import timezone; from apps.territorial.models import AnalysisJob; print(AnalysisJob.objects.filter(pk='75d4f41e-f8a6-49ad-91ac-7ca98a15a9a8',status='RUNNING').update(status='FAILED',finished_at=timezone.now(),error='Worker interrumpido por timeout MySQL; volver a solicitar.'))"
+```
+
+Esto conserva parámetros e historial; no reejecuta ni borra artefactos. Solicita Procesar COG otra vez y ejecuta process_territorial_jobs --max-jobs 1 (o --job con el ID nuevo). El aviso de clave JWT corta es independiente del timeout y no se cambia automáticamente. Una caída persistente de MySQL sigue necesitando recuperación del servicio: estas fronteras de conexión evitan reutilizar sesiones inactivas, no garantizan disponibilidad de la base.

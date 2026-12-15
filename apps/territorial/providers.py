@@ -15,6 +15,7 @@ from rest_framework.exceptions import APIException
 
 from .conf import DEFAULT_BBOX, option
 from .models import ProviderSnapshot
+from .worker_db import refresh_worker_connections
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +47,7 @@ def request_json(url, *, data=None, headers=None):
 def cached(provider, parameters, fetch, seconds):
     key = hashlib.sha256(json.dumps([provider, parameters], sort_keys=True).encode()).hexdigest()
     now = timezone.now()
+    refresh_worker_connections()
     snapshot = ProviderSnapshot.objects.filter(key=key).first()
 
     def result(row, stale=False):
@@ -62,6 +64,7 @@ def cached(provider, parameters, fetch, seconds):
         raise ProviderUnavailable('Consulta en curso; vuelve a intentar en unos segundos.')
     try:
         payload = fetch()
+        refresh_worker_connections()
         snapshot, _ = ProviderSnapshot.objects.update_or_create(key=key, defaults={
             'provider': provider, 'payload': payload, 'expires_at': now + timedelta(seconds=seconds)})
         return result(snapshot)
@@ -70,6 +73,7 @@ def cached(provider, parameters, fetch, seconds):
             return result(snapshot, True)
         raise
     finally:
+        refresh_worker_connections()
         cache.delete(lock)
 
 
