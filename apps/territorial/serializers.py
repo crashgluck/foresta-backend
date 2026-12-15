@@ -118,6 +118,14 @@ class JobCreate(serializers.Serializer):
         serializer = cls(data=attrs['parameters'])
         serializer.is_valid(raise_exception=True)
         attrs['parameters'] = serializer.validated_data
+        if attrs['kind'] == 'SATELLITE':
+            # DateField validates into date objects; JSONField and job deduplication
+            # require the same ISO strings before and after database persistence.
+            attrs['parameters'] = {
+                **attrs['parameters'],
+                'start': attrs['parameters']['start'].isoformat(),
+                'end': attrs['parameters']['end'].isoformat(),
+            }
         return attrs
 
 

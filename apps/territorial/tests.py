@@ -23,6 +23,51 @@ from .terrain import elevation
 
 
 class NumericalTests(SimpleTestCase):
+    def test_satellite_boa_offset_is_not_applied_twice(self):
+        from .satellite import surface_reflectance
+        asset = {'raster:bands':[{'scale':.0001,'offset':-.1}]}
+        np.testing.assert_allclose(surface_reflectance(np.array([500.,1500.]),asset,offset_applied=True), [.05,.15])
+        np.testing.assert_allclose(surface_reflectance(np.array([1500.,2500.]),asset), [.05,.15])
+
+    def test_satellite_indices_exclude_negative_reflectance_without_clipping(self):
+        from .satellite import usable_pixels, REQUIRED_BANDS
+        bands = {key:np.full((2,2),.2) for key in REQUIRED_BANDS}
+        bands['scl'] = np.array([[4.,5.],[9.,4.]])
+        bands['red'][0,1] = -.19999
+        bands['nir'][1,1] = np.nan
+        valid = usable_pixels(bands)
+        np.testing.assert_array_equal(valid, [[True,False],[False,False]])
+        index = normalized_difference(bands['nir'],bands['red'],valid)
+        self.assertEqual(index[0,0],0)
+        self.assertEqual(int(np.isfinite(index).sum()),1)
+
+    def test_satellite_selects_clear_pixels_over_foresta_instead_of_tile_cloud_rank(self):
+        from .satellite import select_scene, REQUIRED_BANDS
+        scenes = [{'id':name, 'cloud_cover':cloud, 'assets':{key:{'href':name} for key in REQUIRED_BANDS}}
+            for name,cloud in [('low-global-cloud',20), ('clear-over-foresta',90)]]
+        arrays = {'low-global-cloud': np.full((2,2),9.), 'clear-over-foresta':np.array([[4.,5.],[9.,10.]])}
+        with patch('apps.territorial.satellite.read_band', side_effect=lambda asset,*args,**kwargs: arrays[asset['href']]) as read:
+            scene,scl,diagnostics = select_scene(scenes, [], None, 2, 2)
+        self.assertEqual(scene['id'], 'clear-over-foresta')
+        self.assertEqual(diagnostics[1]['usable_percent_aoi'], 50)
+        self.assertEqual(json.loads(json.dumps(diagnostics)), diagnostics)
+        self.assertTrue(all(call.kwargs['categorical'] for call in read.call_args_list))
+
+    def test_satellite_cloud_only_aoi_is_rejected_instead_of_unmasked(self):
+        from .satellite import select_scene, REQUIRED_BANDS
+        scenes = [{'id':'cloudy','cloud_cover':50,'assets':{key:{} for key in REQUIRED_BANDS}}]
+        with patch('apps.territorial.satellite.read_band', return_value=np.array([[8.,9.],[10.,np.nan]])):
+            with self.assertRaisesMessage(ValueError, '0% de píxeles SCL utilizables'):
+                select_scene(scenes, [], None, 2, 2)
+
+    def test_satellite_read_failure_is_not_reported_as_cloud_cover(self):
+        from .satellite import select_scene, REQUIRED_BANDS
+        from rasterio.errors import RasterioIOError
+        scenes = [{'id':'unreadable','cloud_cover':50,'assets':{key:{} for key in REQUIRED_BANDS}}]
+        with patch('apps.territorial.satellite.read_band', side_effect=RasterioIOError('test')):
+            with self.assertRaisesMessage(ValueError, 'no se pudieron comprobar'):
+                select_scene(scenes, [], None, 2, 2)
+
     def test_planar_slope_aspect_and_conservation(self):
         # z decreases one metre per 10-metre cell toward the south.
         dem = np.tile(np.arange(7, 0, -1)[:, None], (1, 7)).astype(float)
@@ -100,6 +145,21 @@ class NumericalTests(SimpleTestCase):
 
 
 class TerritorialAPITests(TestCase):
+    def test_satellite_empty_result_distinguishes_clouds_from_missing_acquisitions(self):
+        from .providers import satellite_search
+        features = [{'id':str(i), 'properties':{'datetime':'2026-12-10T12:00:00Z', 'eo:cloud_cover':cloud}}
+            for i,cloud in enumerate([95.05,100,None])]
+        cache.clear()
+        with patch('apps.territorial.providers.request_json', return_value={'features':features}):
+            result = satellite_search('2026-12-01','2026-12-12',25)['data']
+            self.assertEqual(result['empty_reason'], 'cloud_filter')
+            self.assertEqual(result['candidate_count'], 3)
+            self.assertEqual(result['minimum_cloud_cover'], 95.05)
+            self.assertEqual(result['unknown_cloud_count'], 1)
+            self.assertEqual(len(satellite_search('2026-12-01','2026-12-12',100)['data']['scenes']), 2)
+        with patch('apps.territorial.providers.request_json', return_value={'features':[]}):
+            self.assertEqual(satellite_search('2026-11-01','2026-11-10',25)['data']['empty_reason'], 'date_range')
+
     def setUp(self):
         cache.clear()
         self.operator = User.objects.create_user(email='operator@example.invalid', password='test-only', role='OPERADOR')
@@ -119,6 +179,100 @@ class TerritorialAPITests(TestCase):
 
     def auth(self, user=None):
         self.client.force_authenticate(user or self.operator)
+
+    def test_fire_context_uses_valid_ndvi_and_retains_unknown_cells(self):
+        from .fire_context import build_context
+        from .terrain import artifact_path
+        bbox=[-71.29,-32.54,-71.289,-32.539]
+        satellite=Dataset.objects.create(kind='SATELLITE',name='TEST ONLY',source='SYNTHETIC')
+        path=artifact_path(f'datasets/{satellite.pk}/indices.npz');path.parent.mkdir(parents=True)
+        np.savez_compressed(path,NDVI=np.array([[.6,.3],[.1,np.nan]]),bbox=np.array(bbox))
+        with patch('apps.territorial.water.water_features',return_value=[]):
+            data=build_context(self.dem,satellite,bbox=bbox)
+        self.assertEqual((data['rows'],data['cols']),(2,2))
+        self.assertEqual(data['classes'],[3,2,4,0])
+        self.assertTrue(all(z is not None for z in data['elevations']))
+        self.assertTrue(data['draft'])
+        json.dumps(data,allow_nan=False)
+
+    def test_fire_context_is_authenticated_read_only_and_water_stays_distinct(self):
+        from .fire_context import build_context
+        bbox=[-71.29,-32.54,-71.289,-32.539]
+        ring=[[-71.29,-32.54],[-71.289,-32.54],[-71.289,-32.539],[-71.29,-32.539],[-71.29,-32.54]]
+        water=[{'geometry':{'type':'Polygon','coordinates':[ring]}}]
+        with patch('apps.territorial.water.water_features',return_value=water):
+            data=build_context(self.dem,bbox=bbox)
+        self.assertEqual(data['classes'],[1]*4)
+        url=f'/api/v1/territorial/fire-context/?dem={self.dem.pk}'
+        self.assertEqual(self.client.get(url).status_code,401)
+        self.auth(self.reader)
+        with patch('apps.territorial.fire_context.build_context',return_value=data):
+            self.assertEqual(self.client.get(url).status_code,200)
+        self.assertEqual(self.client.post(url,{},format='json').status_code,403)
+
+    def test_satellite_native_grids_preserve_fine_detail_and_product_metadata(self):
+        from PIL import Image
+        from .satellite import run_satellite, REQUIRED_BANDS
+        from .terrain import artifact_path
+        job = AnalysisJob.objects.create(kind='SATELLITE', created_by=self.operator,
+            parameters={'start':'2025-01-27','end':'2025-01-27','bbox':[-71.29,-32.54,-71.289,-32.539]})
+        scene = {'id':'SYNTHETIC NATIVE GRID TEST','datetime':'2025-01-27T12:00:00Z','cloud_cover':5,
+            'properties':{},'assets':{key:{'href':key} for key in REQUIRED_BANDS}}
+        requests = []
+        def band(asset,bbox,transform,width,height,**kwargs):
+            key = asset['href']; requests.append((key,width,height,kwargs.get('categorical',False)))
+            array = np.full((height,width), 4 if key=='scl' else .2, dtype='float32')
+            if key=='scl': array[0,0]=9
+            if key=='nir': array[:,1::2]=.6
+            return array
+        with patch('apps.territorial.providers.satellite_search', return_value={'data':{'scenes':[scene]}}), \
+                patch('apps.territorial.satellite.read_band', side_effect=band):
+            result = run_satellite(job)
+        job.refresh_from_db(); metadata=job.dataset.metadata
+        fine=metadata['product_metadata']['NDVI']; coarse=metadata['product_metadata']['NDMI']
+        self.assertEqual(fine['resolution_m'],10)
+        self.assertEqual(coarse['resolution_m'],20)
+        self.assertEqual((fine['width'],fine['height']),(coarse['width']*2,coarse['height']*2))
+        for product in ['TRUE_COLOR','FALSE_COLOR','NDVI','NDMI','NBR']:
+            with Image.open(artifact_path(f'datasets/{job.dataset_id}/{product}.png')) as image:
+                info=metadata['product_metadata'][product]
+                self.assertEqual(image.size,(info['width'],info['height']))
+                self.assertEqual(image.getpixel((0,0))[3],0)
+        arrays=np.load(artifact_path(f'datasets/{job.dataset_id}/indices.npz'))
+        self.assertTrue(np.isnan(arrays['NDVI'][:2,:2]).all())
+        np.testing.assert_allclose(arrays['NDVI'][2,::2],0,atol=1e-6)
+        np.testing.assert_allclose(arrays['NDVI'][2,1::2],.5,atol=1e-6)
+        for key,w,h,categorical in requests:
+            self.assertEqual(w, coarse['width'] if key in ['scl','swir16','swir22'] else fine['width'])
+            self.assertEqual(categorical,key=='scl')
+        json.dumps(result)
+
+    def test_satellite_job_dates_persist_deduplicate_and_reach_worker_as_iso_strings(self):
+        self.auth()
+        body = {'kind':'SATELLITE', 'parameters':{'start':'2025-01-27', 'end':'2025-01-27',
+            'clouds':25, 'source':'earthsearch'}}
+        first = self.client.post('/api/v1/territorial/jobs/', body, format='json')
+        self.assertEqual(first.status_code, 202)
+        job = AnalysisJob.objects.get(pk=first.data['id'])
+        self.assertIsNone(job.dataset_id)
+        self.assertEqual(job.parameters['start'], '2025-01-27')
+        self.assertEqual(job.parameters['end'], '2025-01-27')
+        self.assertEqual(self.client.post('/api/v1/territorial/jobs/', body, format='json').data['id'], first.data['id'])
+        # This verifies queue dispatch, not a remote COG download.
+        with patch('apps.territorial.satellite.run_satellite', return_value={'test_only':True}) as run:
+            call_command('process_territorial_jobs', job=str(job.pk), verbosity=0)
+            self.assertEqual(run.call_args.args[0].parameters['start'], '2025-01-27')
+        job.refresh_from_db()
+        self.assertEqual(job.status, 'COMPLETED')
+        self.assertEqual(self.client.post('/api/v1/territorial/jobs/', body, format='json').data['id'], first.data['id'])
+
+    def test_satellite_job_invalid_dates_return_validation_error(self):
+        self.auth()
+        for start,end in [('2025-99-01','2025-01-01'), ('2025-01-27','2025-01-01')]:
+            response = self.client.post('/api/v1/territorial/jobs/',
+                {'kind':'SATELLITE','parameters':{'start':start,'end':end}}, format='json')
+            self.assertEqual(response.status_code, 400)
+        self.assertFalse(AnalysisJob.objects.filter(kind='SATELLITE').exists())
 
     def test_unauthenticated_all_endpoints_protected(self):
         for endpoint in ['manifest/', 'layers/parcels/', 'weather/', 'preferences/', 'jobs/', 'scenarios/']:

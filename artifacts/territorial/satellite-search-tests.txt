@@ -1,0 +1,41 @@
+Creating test database for alias 'default'...
+
+...2026-12-12 19:59:38,532 [WARNING] django.request: Bad Request: /api/v1/territorial/admin/download/
+.......2026-12-12 19:59:39,288 [WARNING] django.request: Bad Request: /api/v1/territorial/admin/datasets/dbd1403e-db25-4e2f-a221-2435cc55176c/
+...2026-12-12 19:59:39,365 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/
+2026-12-12 19:59:39,366 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/import/
+2026-12-12 19:59:39,368 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/datasets/fdad874a-e392-486a-981b-c4e0b4bec337/
+2026-12-12 19:59:39,369 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/
+2026-12-12 19:59:39,370 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/import/
+2026-12-12 19:59:39,372 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/datasets/fdad874a-e392-486a-981b-c4e0b4bec337/
+...2026-12-12 19:59:39,469 [WARNING] django.request: Not Found: /api/v1/territorial/terrain/6a16c5b4-d64c-4a2b-944b-25dec4e438db/9/0/0/
+.2026-12-12 19:59:39,494 [WARNING] django.request: Bad Request: /api/v1/territorial/uploads/
+2026-12-12 19:59:39,496 [WARNING] django.request: Bad Request: /api/v1/territorial/uploads/
+.2026-12-12 19:59:39,525 [WARNING] django.request: Unauthorized: /api/v1/territorial/vectors/af3b37ab-c9cd-402b-8888-c95ebfb64f62/
+.2026-12-12 19:59:39,541 [WARNING] django.request: Not Found: /api/v1/territorial/jobs/35cfd940-180c-4e08-acc6-07d1ad6b7a0f/
+...2026-12-12 19:59:39,587 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-12 19:59:39,589 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-12 19:59:39,591 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-12 19:59:39,592 [WARNING] django.request: Bad Request: /api/v1/territorial/weather/
+2026-12-12 19:59:39,593 [WARNING] django.request: Bad Request: /api/v1/territorial/satellite/
+....2026-12-12 19:59:39,763 [WARNING] django.request: Forbidden: /api/v1/territorial/jobs/
+...2026-12-12 19:59:40,570 [WARNING] django.request: Forbidden: /api/v1/territorial/scenarios/2a769972-f2f5-45d6-9da5-5d542f0f1aed/
+.2026-12-12 19:59:40,575 [WARNING] django.request: Unauthorized: /api/v1/territorial/manifest/
+2026-12-12 19:59:40,576 [WARNING] django.request: Unauthorized: /api/v1/territorial/layers/parcels/
+2026-12-12 19:59:40,577 [WARNING] django.request: Unauthorized: /api/v1/territorial/weather/
+2026-12-12 19:59:40,578 [WARNING] django.request: Unauthorized: /api/v1/territorial/preferences/
+2026-12-12 19:59:40,579 [WARNING] django.request: Unauthorized: /api/v1/territorial/jobs/
+2026-12-12 19:59:40,579 [WARNING] django.request: Unauthorized: /api/v1/territorial/scenarios/
+.2026-12-12 19:59:40,589 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-12 19:59:40,591 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+.....2026-12-12 19:59:40,694 [ERROR] django.request: Service Unavailable: /api/v1/territorial/weather/
+..........
+----------------------------------------------------------------------
+Ran 46 tests in 2.304s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 46 test(s).
+System check identified no issues (0 silenced).
+1 pol�gonos de agua importados � 81fd5008-13bb-4c7d-b700-621de0a9f6a6

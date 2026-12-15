@@ -1,0 +1,133 @@
+[
+  {
+    "source": "https://stac.dataspace.copernicus.eu/v1/search",
+    "cloud_limit": 25,
+    "candidate_count": 14,
+    "minimum_cloud_cover": 50.26,
+    "unknown_cloud_count": 0,
+    "searched_start": "2026-11-12",
+    "searched_end": "2026-12-12",
+    "empty_reason": "cloud_filter",
+    "truncated": false,
+    "limitations": "Nubosidad de escena completa; no certifica cielo despejado en Foresta. M\u00e1ximo 30 candidatos por consulta.",
+    "scenes": []
+  },
+  {
+    "source": "https://stac.dataspace.copernicus.eu/v1/search",
+    "cloud_limit": 100,
+    "candidate_count": 14,
+    "minimum_cloud_cover": 50.26,
+    "unknown_cloud_count": 0,
+    "searched_start": "2026-11-12",
+    "searched_end": "2026-12-12",
+    "empty_reason": null,
+    "truncated": false,
+    "limitations": "Nubosidad de escena completa; no certifica cielo despejado en Foresta. M\u00e1ximo 30 candidatos por consulta.",
+    "scenes": [
+      {
+        "id": "S2A_MSIL2A_20261210T143741_N0513_R096_T19HBE_20261210T222933",
+        "date": "2026-12-10T14:37:41.024000Z",
+        "clouds": 99.99
+      },
+      {
+        "id": "S2A_MSIL2A_20261210T143741_N0513_R096_T19HBD_20261210T222933",
+        "date": "2026-12-10T14:37:41.024000Z",
+        "clouds": 100.0
+      },
+      {
+        "id": "S2C_MSIL2A_20261208T143741_N0513_R096_T19HBE_20261208T175914",
+        "date": "2026-12-08T14:37:41.025000Z",
+        "clouds": 95.05
+      },
+      {
+        "id": "S2C_MSIL2A_20261208T143741_N0513_R096_T19HBD_20261208T175914",
+        "date": "2026-12-08T14:37:41.025000Z",
+        "clouds": 99.98
+      },
+      {
+        "id": "S2B_MSIL2A_20261203T143649_N0513_R096_T19HBE_20261203T180636",
+        "date": "2026-12-03T14:36:49.024000Z",
+        "clouds": 69.79
+      },
+      {
+        "id": "S2B_MSIL2A_20261203T143649_N0513_R096_T19HBD_20261203T180636",
+        "date": "2026-12-03T14:36:49.024000Z",
+        "clouds": 86.81
+      },
+      {
+        "id": "S2C_MSIL2A_20261128T143741_N0513_R096_T19HBE_20261128T175717",
+        "date": "2026-11-28T14:37:41.024000Z",
+        "clouds": 78.65
+      },
+      {
+        "id": "S2C_MSIL2A_20261128T143741_N0513_R096_T19HBD_20261128T175717",
+        "date": "2026-11-28T14:37:41.024000Z",
+        "clouds": 74.21
+      },
+      {
+        "id": "S2B_MSIL2A_20261123T143649_N0513_R096_T19HBE_20261123T181438",
+        "date": "2026-11-23T14:36:49.024000Z",
+        "clouds": 70.62
+      },
+      {
+        "id": "S2B_MSIL2A_20261123T143649_N0513_R096_T19HBD_20261123T181438",
+        "date": "2026-11-23T14:36:49.024000Z",
+        "clouds": 50.26
+      },
+      {
+        "id": "S2A_MSIL2A_20261120T143751_N0513_R096_T19HBE_20261120T224508",
+        "date": "2026-11-20T14:37:51.024000Z",
+        "clouds": 92.94
+      },
+      {
+        "id": "S2A_MSIL2A_20261120T143751_N0513_R096_T19HBD_20261120T224508",
+        "date": "2026-11-20T14:37:51.024000Z",
+        "clouds": 70.5
+      },
+      {
+        "id": "S2B_MSIL2A_20261113T143649_N0513_R096_T19HBE_20261113T181914",
+        "date": "2026-11-13T14:36:49.024000Z",
+        "clouds": 80.18
+      },
+      {
+        "id": "S2B_MSIL2A_20261113T143649_N0513_R096_T19HBD_20261113T181914",
+        "date": "2026-11-13T14:36:49.024000Z",
+        "clouds": 65.43
+      }
+    ]
+  },
+  {
+    "source": "https://stac.dataspace.copernicus.eu/v1/search",
+    "cloud_limit": 25,
+    "candidate_count": 10,
+    "minimum_cloud_cover": 0.18,
+    "unknown_cloud_count": 0,
+    "searched_start": "2025-01-01",
+    "searched_end": "2025-01-30",
+    "empty_reason": null,
+    "truncated": false,
+    "limitations": "Nubosidad de escena completa; no certifica cielo despejado en Foresta. M\u00e1ximo 30 candidatos por consulta.",
+    "scenes": [
+      {
+        "id": "S2C_MSIL2A_20250127T143811_N0511_R096_T19HBE_20250127T185013",
+        "date": "2025-01-27T14:38:11.025Z",
+        "clouds": 2.05
+      },
+      {
+        "id": "S2C_MSIL2A_20250127T143811_N0511_R096_T19HBD_20250127T185013",
+        "date": "2025-01-27T14:38:11.025Z",
+        "clouds": 0.18
+      },
+      {
+        "id": "S2A_MSIL2A_20250117T143741_N0511_R096_T19HBE_20250117T193054",
+        "date": "2025-01-17T14:37:41.024Z",
+        "clouds": 10.72
+      },
+      {
+        "id": "S2A_MSIL2A_20250117T143741_N0511_R096_T19HBD_20250117T193054",
+        "date": "2025-01-17T14:37:41.024Z",
+        "clouds": 0.54
+      }
+    ]
+  }
+]

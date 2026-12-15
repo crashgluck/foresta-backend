@@ -97,3 +97,74 @@ Se incorporan las 13 variables solicitadas, conservando ráfagas y ET₀ previas
 Playwright contra los servidores locales obtiene respuesta real sin fallback stale: 336 horas, las 13 variables, ubicación exacta solicitada y zona America/Santiago. Comprueba selección de gráficos de viento a 180 m y temperatura a 80 m, activación/desactivación del viento y cero excepciones JavaScript. Evidencia: `foresta-frontend/artifacts/territorial/meteo-results.json`, captura revisada `meteo-verified.png` y prueba `tests/territorial/meteo.playwright.mjs`. Las 29 pruebas territoriales pasan; incluyen compatibilidad del histórico y rechazo de series incompletas. Evidencia backend: `artifacts/territorial/meteo-tests.txt`.
 
 Verificado en QA local; se conserva la configuración de licencia para producción. No se activan cuentas ni servicios comerciales. Las alturas de viento/temperatura son variables del modelo, no mediciones de estaciones locales.
+
+
+## Diagnóstico de búsqueda Sentinel-2 sin resultados
+
+Consulta real del 12 de noviembre al 12 de diciembre de 2026: CDSE y Earth Search devuelven 14 candidatos y ninguno cumple 25% de nubosidad. CDSE informa un mínimo de 50,26%; no se trata de ausencia de adquisiciones. La respuesta ahora incluye cantidad de candidatos, mínimo de nubosidad, fechas consultadas y motivo de lista vacía (filtro, sin adquisiciones o metadatos de nubes ausentes). Se invalida la caché del esquema anterior.
+
+La UI muestra la diferencia y permite consultar explícitamente con cualquier nubosidad; no relaja el filtro silenciosamente ni cambia las fechas. Los porcentajes siguen visibles y no garantizan píxeles útiles sobre Foresta. Procesamiento COG y máscara SCL siguen siendo un paso separado.
+
+46 pruebas territoriales correctas, incluida la distinción de causas y el manejo de nubosidad desconocida. ESLint de la página sin errores/advertencias. Build de producción correcto, con el aviso habitual del tamaño de Cesium. En esta iteración no se repitió Playwright ni se validó el procesamiento de bandas. Evidencia de pruebas: `artifacts/territorial/satellite-search-tests.txt`.
+
+
+## Corrección de fechas al crear un trabajo Sentinel-2
+
+El POST de Procesar COG fallaba porque SatelliteQuery validaba start/end como objetos date y JobCreate los entregaba sin conversión al JSONField parameters. Se normalizan ambas fechas a cadenas ISO después de validarlas y antes de comparar trabajos o persistirlos. No se cambia el codificador general del modelo ni se omite la validación de fechas.
+
+Las regresiones comprueban POST 202 sin DEM, persistencia/recarga de fechas ISO, reutilización del trabajo idéntico pendiente y completado, despacho al worker con cadenas y rechazo 400 de fechas imposibles/invertidas. El procesador remoto se sustituye en esa prueba: demuestra cola y serialización, no descarga ni procesamiento real de bandas. Evidencia: `artifacts/territorial/satellite-job-tests.txt`.
+
+
+## Procesamiento real SCL y selección de teselas — 12 diciembre 2026
+
+Se diagnosticaron los trabajos operacionales fallidos: el 13/11/2026 ambas teselas revisadas presentan cero píxeles SCL válidos; el 20/11/2026 la tesela 19HBD, con menor nubosidad global, tiene cero píxeles válidos sobre Foresta, pero 19HBE tiene 32,62%. El procesador ahora lee primero la SCL de las candidatas y selecciona por número de píxeles válidos del recorte, no por nubosidad global. Mantiene fecha/filtro solicitados y no mezcla fechas ni rellena nubes. Distingue fallo de lectura de ausencia de píxeles despejados.
+
+Se detectó además un doble desplazamiento BOA: estas escenas publican earthsearch:boa_offset_applied=true aunque raster:bands retiene offset=-0.1. Se respeta el indicador del item para no restar otra vez el offset. Se conservan escala/metadatos y se excluyen reflectancias negativas residuales antes de índices, sin recortar artificialmente los cocientes. Dos resultados intermedios de comprobación se retiraron del catálogo (active=false y trabajos marcados fallidos con motivo), conservando el historial.
+
+Trabajo final real completado: 49a276d6-bda6-43ee-ae88-c3b3017af54e. Dataset activo c705946d-994a-4b95-a6ce-b993e64aba37, adquisición 2026-11-20T14:51:58.489Z, grilla 270×296 a 20 m, 32,6% utilizable. TRUE_COLOR, FALSE_COLOR, NDVI, NDMI y NBR generados; PNG color natural inspeccionado. Se verificaron matrices finitas de índices y límites [-1,1]. NDVI 0,1006–0,6932; NDMI -0,1928–0,4499; NBR -0,0674–0,6313. Evidencia: artifacts/territorial/scl-live-results.json. Esto reemplaza el bloqueo de lectura COG de pruebas anteriores para esta adquisición concreta, no certifica todas las fechas ni todos los proveedores.
+
+53 pruebas territoriales correctas, incluyendo selección por SCL local, rechazo de nubes/cirros, error de lectura diferenciado, metadatos serializables y prevención de doble offset. Evidencia: artifacts/territorial/scl-tests.txt. No se repitió Playwright en esta iteración. El resultado cubre solo el 32,6% del recorte; no basta para describir combustible ni simular propagación de todo Foresta. No hay calibración de campo de índices.
+
+Referencias de contraste: https://github.com/Element84/earth-search/issues/71 y https://sentiwiki.copernicus.eu/web/s2-processing .
+
+
+## Resolución nativa por producto Sentinel-2 — v4
+
+Se leen RGB y NIR originales en una grilla de 10 m para TRUE_COLOR, FALSE_COLOR y NDVI. No se agranda el PNG anterior de 20 m. SWIR se conserva a 20 m para NDMI y NBR; NIR se remuestrea a esa grilla para formar esos cocientes. La SCL nativa de 20 m se pasa a la grilla fina por nearest y conserva su límite de detalle. Los metadatos declaran tamaño, resolución nominal y fracción válida por producto. La interfaz distingue la nueva versión en el selector y muestra la resolución/fracción del producto activo, con compatibilidad para datasets antiguos.
+
+Reprocesamiento operacional real: trabajo 3696f424-ad6f-433d-aba8-14bdf9f15689, dataset 21f0cac4-860a-46c6-9a3e-b65c49c5fd7e, adquisición 20/11/2026. Color/falso color/NDVI: 540×592; NDMI/NBR: 270×296. Cuatro veces más píxeles en los productos de 10 m, mismo recorte y fecha. Cobertura utilizable 32,6%; no se rellenan nubes. Se comprobaron los cinco PNG y dimensiones, matrices e índices dentro de [-1,1]. Captura PNG color natural revisada visualmente. Evidencia: artifacts/territorial/native-resolution-live.json.
+
+54 pruebas territoriales correctas. La regresión específica del pipeline usa bandas sintéticas con detalle alternante a 10 m y comprueba que no se pierde en NDVI, que la SCL enmascara sus cuatro celdas hijas, que SWIR se solicita a 20 m y que PNG/metadatos corresponden a sus grillas. Evidencia: artifacts/territorial/native-resolution-tests.txt. ESLint de la página correcto. No se repitió Playwright en esta iteración; la validación de interfaz de esta mejora se limita a compilación y lint.
+
+El archivo privado indices.npz contiene NDVI en la grilla fina y NDMI/NBR en la gruesa; usar valid_10m y transform_10m para NDVI, valid_20m y transform_20m para SWIR. El alias valid conserva la máscara de 20 m. La resolución declarada es nominal; las grillas de visualización se mantienen geográficas WGS84 y ajustadas al mismo bbox. Esto no añade precisión al DEM ni detalle submétrico al satélite.
+
+
+## Simulacro geométrico de incendio — primera versión
+
+Tres pruebas nuevas de geometría pasan: procedencia oeste produce frente este a la distancia supuesta, retroceso y cierre del contorno; extensión proporcional al tiempo sin inventar efecto de temperatura; rechazo de parámetros inválidos. Evidencia reproducible: foresta-frontend/tests/territorial/fireExercise.test.mjs.
+
+Playwright con Meteo real en QA pasa elección de foco mediante clic sobre terreno, tasas explícitamente ficticias, preparación, reproducción, pausa, avance al final por slider, reinicio y eliminación. Cero excepciones JavaScript. Artefactos frontend: artifacts/territorial/fire-exercise-results.json y fire-exercise.png, captura revisada visualmente. Prueba: tests/territorial/fireExercise.playwright.mjs. ESLint de los archivos nuevos y página correcto. No se crearon incidentes ni se alteró backend para esta función.
+
+Límite deliberado: no se valida una predicción de avance físico. La temperatura, humedad y velocidad del viento se muestran como contexto; únicamente la dirección del viento orienta la envolvente. Faltan modelo/cartografía de combustible, humedad y calibración para inferir tasas físicas. La simulación no debe usarse para decisiones de emergencia. El motor conserva la instantánea y usa tasas introducidas por el usuario. No se ha desplegado a producción.
+
+
+## Simulacro espacial v2: pendiente, cobertura y edición manual
+
+Se reemplaza la elipse activa por avance de celdas con tiempos Dijkstra sobre DEM y cobertura. Endpoint de contexto protegido y de lectura. La preclasificación automática se limita a umbrales NDVI revisables; no detecta automáticamente árboles, matorrales, viviendas ni humedad del combustible. Agua de los cinco polígonos OSM conocidos, sin verificación de campo. No se añaden incidentes operativos ni se cambia el inventario original de parcelas.
+
+56 pruebas backend correctas, incluidas lectura de NDVI, conservación de NoData/desconocido, separación de agua y permisos del endpoint. Ocho pruebas frontend de simulación correctas (tres de la versión geométrica y cinco de la espacial): tiempos conocidos en terreno plano, efecto firmado de pendiente, agua/NoData y diagonales, desconocido/NDVI no aceptados como combustible por defecto, factores y prioridad de zonas manuales, rechazo de polígonos cruzados.
+
+Datos operacionales reales: grilla 90×99 (~59,8×59,7 m), DEM 928f7e87-0b16-406c-a6aa-aaa1fd32f873, Sentinel 21f0cac4-860a-46c6-9a3e-b65c49c5fd7e. Conteos: 5.770 desconocidas, 318 agua, 2.434 NDVI medio, 362 alto, 26 baja señal. En un ejercicio numérico acotado se alcanzan 61 celdas; 57 tiempos cambian al activar el coeficiente hipotético de pendiente, comparado con el mismo ejercicio K=0. Ninguna celda de agua o desconocida se alcanza, sin borde truncado en ese caso. Esto verifica el algoritmo y sus supuestos, no su correspondencia con un incendio. Evidencia: backend artifacts/territorial/fire-context-real.json y frontend artifacts/territorial/fire-grid-native-results.json.
+
+Playwright sobre QA con DEM, Meteo y NDVI reales pasa carga del contexto, cobertura raster, aceptación de borrador/desconocido desmarcadas inicialmente, dibujo y guardado local de un polígono manual, preparación, reproducción, pausa, slider hasta el final, reinicio y eliminación. Cero excepciones JavaScript. La zona manual dibujada en la prueba es un supuesto de prueba, no una clasificación observada ni guardada en producción. El fixture QA copia solo el índice satelital público y sus metadatos. Evidencia frontend: artifacts/territorial/fire-grid-results.json y fire-grid.png, captura revisada visualmente. Prueba reproducible tests/territorial/fireExercise.playwright.mjs. Backend: artifacts/territorial/fire-grid-backend-tests.txt.
+
+Los factores de cobertura y pendiente permanecen hipotéticos, editables y visibles, con marca SIMULACRO en DOM y en el foco del canvas. Las casas/jardines son una clase mixta manual; NDMI no se convierte en humedad de combustible. Temperatura/humedad/velocidad del viento no se traducen en tasas físicas. Persisten bloqueos para uso predictivo: combustible y humedad medidos, viento local, calibración/validación, saltos, copas y extinción. No desplegado a producción.
+
+
+## Controles de viento para el simulacro
+
+Se agrega selección entre viento Meteo y manual, dirección 0–360° con brújula/deslizador y velocidad 0–120 km/h. La fuente manual se identifica en el mapa y la instantánea. Se aceptan escenarios manuales sin requerir Meteo; las tarjetas meteorológicas originales se conservan. La calma elimina las flechas y usa tasas base simétricas. Cambiar viento, fuente, referencia o respuesta invalida la solución preparada.
+
+La respuesta a velocidad es una hipótesis lineal explícita y editable (referencia inicial 20 km/h), no un modelo físico. El panel muestra tasas efectivas; se puede desactivar la respuesta para usar solo la dirección. Diez pruebas de simulación pasan, incluidas referencia/calma/límites, rotación del frente y cambio de tiempos al aumentar velocidad. ESLint de los archivos nuevos/página/panel sin errores ni advertencias. No se cambió backend.
+
+Playwright con datos reales de Meteo/DEM/NDVI y una zona manual de prueba verifica fuente manual, rumbo oeste/este, velocidad 20/40 km/h y tasa efectiva frontal 10/16 m/min bajo el ejemplo, invalidación de escenario al editar, calma 4/4/4, preparación/reproducción y controles anteriores. Cero excepciones JavaScript. Artefactos frontend: artifacts/territorial/fire-wind-results.json y fire-wind.png (captura revisada), tests/territorial/fireWind.playwright.mjs. No equivale a validación de tasas contra incendios observados.

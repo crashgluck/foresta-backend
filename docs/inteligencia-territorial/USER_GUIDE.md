@@ -90,3 +90,37 @@ Los destinos sin conexión no se convierten en salidas artificiales. Hay que com
 
 
 En Meteorología, pulsa Consultar pronóstico. El punto inicial es −32.5666, −71.2759; puedes elegir otro en el mapa. Las tarjetas incluyen probabilidad y cantidad de lluvia, viento/dirección a 10/80/180 m y temperatura a 2/80/180 m. El selector Variable del gráfico permite recorrer esas series horarias. Las variables no disponibles en consultas históricas se deshabilitan en el selector.
+
+
+Los productos nuevos Sentinel-2 muestran «color/NDVI 10 m» en Imagen procesada. TRUE_COLOR, FALSE_COLOR y NDVI aprovechan bandas de 10 m; NDMI/NBR mantienen 20 m. La nota de resolución cambia con el producto seleccionado. Para ver la adquisición reprocesada, pulsa Actualizar catálogo y selecciona la entrada nueva del 20/11/2026. Las imágenes anteriores de 20 m se conservan para comparación; la SCL sigue teniendo 20 m de detalle.
+
+
+## Simulacro de avance geométrico de incendio
+
+En Incendios, pulsa Consultar pronóstico y elige una hora en la línea temporal. En Simulacro de avance, pulsa Elegir foco en el mapa y marca un punto del terreno. Introduce tasas hipotéticas frontal, de retroceso y lateral en m/min y duración (1–120 minutos); Usar ejemplo ficticio 10 / 2 / 4 sirve para aprender los controles, no son tasas recomendadas ni calculadas para Foresta. Pulsa Preparar simulacro y Reproducir simulacro. Puedes pausar, mover Minuto del simulacro, reiniciar o quitar el ejercicio. La reproducción avanza un minuto simulado cada 0,6 segundos. Cambiar tasas/duración borra el escenario preparado; cambiar la hora/foco no cambia su instantánea: vuelve a prepararlo para comparar.
+
+El viento a 10 m de la hora seleccionada orienta la envolvente hacia su destino (dirección de procedencia +180°). Su velocidad, temperatura y humedad se conservan como contexto con fecha y lugar de consulta. No se infiere velocidad del fuego a partir de esos datos. El foco y las tasas se fijan al preparar; la instantánea no cambia con consultas meteorológicas posteriores. El ejercicio se muestra en naranja con marca SIMULACRO; al quitarlo o salir de Incendios se retira la envolvente. No se guarda como incidente BRIFO ni modifica inventario/recursos.
+
+Esta primera versión es una envolvente geométrica para entrenamiento. No calcula combustión, pendiente, cambios horarios del viento, combustible ni su humedad, focos secundarios, extinción o barreras. Un terreno o laguna visible puede ser atravesado por la envolvente porque no es un modelo de propagación. No ofrece horas de llegada ni decisiones de evacuación. La cobertura Sentinel válida parcial no se convierte automáticamente en combustible.
+
+
+## Simulacro con terreno y cobertura (training-grid-v2)
+
+Esta versión sustituye la elipse como motor activo. En Incendios, consulta Meteo y elige la hora. Selecciona un Sentinel procesado y pulsa Cargar terreno y borrador. Mostrar borrador de cobertura superpone una leyenda: NDVI medio/alto/bajo y desconocido; no identifica especies, casas ni combustibles. Usa clases NDVI como supuestos sin validar solamente si aceptas esa aproximación para el ejercicio.
+
+Para corregirlo: elige Clase de zona manual (pastizal, matorral, arbolado, construcciones/jardines mixtos, suelo, agua o desconocido), pulsa Dibujar zona de cobertura, marca al menos tres vértices y pulsa Guardar zona dibujada. Puedes deshacer, exportar e importar GeoJSON con properties.cover (códigos 0–9). Las zonas se guardan en el navegador por cuenta, no en inventario ni en incidentes BRIFO; exporta para compartir o respaldar. En superposiciones prevalece la última zona manual. Se rechazan polígonos cruzados, degenerados o excesivos.
+
+Por defecto el desconocido detiene el avance; permitirlo requiere marcar una opción explícita. La falta de elevación siempre bloquea. Agua cartografiada/manual bloquea en este modelo de entrenamiento, sin simular pavesas ni saltos. Las zonas construidas son mixtas, sin presuponer barreras seguras. En el entorno habitual se incorporaron los cinco polígonos públicos OSM ya descargados, conservando su carácter de cartografía comunitaria sin verificación de terreno.
+
+Marca un foco, introduce tasas y revisa Factores hipotéticos de cobertura y pendiente. Factor 1 conserva la tasa y 0 bloquea; no se asigna una velocidad real a partir del nombre de cobertura. El botón del ejemplo 10 / 2 / 4 carga además factores ficticios y coeficiente de pendiente 2, visibles y editables. Coeficiente 0 desactiva el efecto del relieve. Después prepara y reproduce. Cambiar terreno, zonas o aceptación del borrador invalida la simulación preparada; cambia hora/foco y vuelve a preparar para comparar otra instantánea.
+
+La visualización usa celdas aproximadas de 60 m, limitadas por DEM/DSM; pueden omitir barreras estrechas y el DSM puede incluir vegetación. El aviso de borde indica resultado truncado. No hay validación física de tasas, combustibles, humedad de combustible ni propagación por copas/extinción. Temperatura, humedad del aire y velocidad del viento siguen siendo contexto; la dirección del viento orienta las tasas introducidas. NDMI permanece como consulta de vegetación, sin conversión a humedad de combustible.
+
+
+## Control de viento del simulacro
+
+En Incendios > Viento del simulacro elige Meteo de la hora seleccionada o Manual · hipotético. Copiar Meteo al control manual toma sus valores como punto de partida para variarlos. En manual tienes dirección de procedencia 0–360°, brújula de ocho botones y velocidad 0–120 km/h con deslizadores. 270° significa viento desde el oeste y orienta el frente al este. El mapa muestra el origen del viento usado y sus flechas; en calma (0 km/h) se retiran. El viento manual puede usarse aunque no se haya consultado Meteo.
+
+Aplicar respuesta hipotética a la velocidad controla una regla de entrenamiento, no una calibración física: las tasas frontal/retroceso ingresadas corresponden al viento de referencia editable (20 km/h inicialmente). Se interpolan linealmente desde la tasa lateral en calma hasta las tasas ingresadas a la referencia, con límites 0–200 m/min. La tasa lateral queda fija. Por ejemplo, tasas 10/2/4 y referencia 20 producen 16/0/4 a 40 km/h. En calma se usan 4/4/4, sin sesgo de dirección. Con respuesta desactivada, velocidad positiva no modifica las tasas, solo la dirección; en calma se conserva la simetría.
+
+El panel muestra Tasas efectivas antes de preparar. Cambiar dirección, velocidad, fuente o respuesta invalida el avance anterior: pulsa Preparar simulacro y Reproducir para comparar el nuevo escenario. El coeficiente de pendiente y los factores de cobertura se aplican después sobre esas tasas efectivas. Las tarjetas Meteo conservan los valores consultados; no se sustituyen por el viento manual. Todo sigue marcado SIMULACRO.

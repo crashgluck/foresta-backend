@@ -1,0 +1,108 @@
+{
+  "job": "49a276d6-bda6-43ee-ae88-c3b3017af54e",
+  "status": "COMPLETED",
+  "error": "",
+  "result": {
+    "method": "Reflectancia L2A + SCL \u00b7 \u00edndices de diferencia normalizada",
+    "dataset_id": "c705946d-994a-4b95-a6ce-b993e64aba37",
+    "acquired_at": "2026-11-20T14:51:58.489000+00:00",
+    "summary": {
+      "valid_percent": 32.6
+    },
+    "statistics": {
+      "NDVI": {
+        "mean": 0.3946,
+        "min": 0.1006,
+        "max": 0.6932
+      },
+      "NDMI": {
+        "mean": 0.0546,
+        "min": -0.1928,
+        "max": 0.4499
+      },
+      "NBR": {
+        "mean": 0.2451,
+        "min": -0.0674,
+        "max": 0.6313
+      }
+    },
+    "resolution_m": 20,
+    "limitations": [
+      "\u00cdndices espectrales, no diagn\u00f3stico de combustible ni severidad de incendio validada.",
+      "No calcular dNBR sin dos escenas alineadas y v\u00e1lidas en las mismas celdas."
+    ],
+    "elapsed_seconds": 19.906,
+    "dataset_checksum": "140553adee028283861f7d1810727e07056d90acb75cfd1d136e7d57502918aa",
+    "algorithm_version": "foresta-territorial-1"
+  },
+  "dataset_metadata": {
+    "selection_method": "M\u00e1ximo n\u00famero de p\u00edxeles SCL utilizables sobre el recorte",
+    "scl_candidates": [
+      {
+        "scene_id": "S2A_19HBD_20261120_0_L2A",
+        "cloud_cover_scene": 70.498979,
+        "usable_percent_aoi": 0.0,
+        "coverage_percent_aoi": 83.31,
+        "scl_counts": {
+          "8": 108,
+          "9": 7,
+          "10": 66470
+        }
+      },
+      {
+        "scene_id": "S2A_19HBE_20261120_0_L2A",
+        "cloud_cover_scene": 92.940748,
+        "usable_percent_aoi": 32.62,
+        "coverage_percent_aoi": 100.0,
+        "scl_counts": {
+          "4": 7772,
+          "5": 17341,
+          "6": 203,
+          "7": 757,
+          "8": 24,
+          "9": 6,
+          "10": 53817
+        }
+      }
+    ],
+    "scene_id": "S2A_19HBE_20261120_0_L2A",
+    "cloud_cover_scene": 92.940748,
+    "valid_fraction_aoi": 0.3262,
+    "products": [
+      "TRUE_COLOR",
+      "FALSE_COLOR",
+      "NDVI",
+      "NDMI",
+      "NBR"
+    ],
+    "native_resolution_m": {
+      "RGB_NIR": 10,
+      "SWIR_SCL": 20
+    },
+    "radiometry": "STAC scale; BOA offset no repetido cuando earthsearch:boa_offset_applied=true",
+    "boa_offset_already_applied": true,
+    "cloud_mask": "SCL 4,5,6,7 + reflectancias finitas no negativas; otros p\u00edxeles transparentes",
+    "limitations": "\u00cdndices espectrales, no diagn\u00f3stico de combustible ni severidad de incendio validada.",
+    "statistics": {
+      "NDVI": {
+        "mean": 0.3946,
+        "min": 0.1006,
+        "max": 0.6932
+      },
+      "NDMI": {
+        "mean": 0.0546,
+        "min": -0.1928,
+        "max": 0.4499
+      },
+      "NBR": {
+        "mean": 0.2451,
+        "min": -0.0674,
+        "max": 0.6313
+      }
+    },
+    "width": 270,
+    "height": 296
+  },
+  "indices_bounds_verified": true,
+  "image_path": "C:\\Users\\cristobal\\Programacion\\comunidad\\foresta-backend\\.territorial\\datasets\\c705946d-994a-4b95-a6ce-b993e64aba37\\TRUE_COLOR.png"
+}

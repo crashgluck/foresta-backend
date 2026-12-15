@@ -57,3 +57,24 @@ Shapely divide la red en intersecciones; se asumen cruces al mismo nivel. Posici
 Se muestran meteorología y capas originales por separado, con fuentes. FWI permanece deshabilitado: exige mediodía local, lluvia de las 24 h anteriores, humedad/temperatura/viento apropiados, inicialización y continuidad histórica. No se presenta un score arbitrario como FWI.
 
 No se calculan cortes/rellenos pequeños con GLO-30. Es necesario un levantamiento de mayor resolución, control vertical común, alineación, máscara y evaluación de incertidumbre. LAS/LAZ/ortomosaicos grandes requieren preparación GIS adicional.
+
+
+## Ejercicio geométrico de incendio (training-envelope-v1)
+
+Modelo exclusivamente ilustrativo: tasas H (frente), B (retroceso), F (flanco), todas introducidas por el usuario en m/min. Al minuto t la elipse tiene semiejes (H+B)t/2 y Ft, con centro desplazado (H−B)t/2 desde el foco en la dirección de destino del viento. Los desplazamientos locales este/norte se convierten por geodésica esférica (R=6.371.008,8 m). El contorno cerrado usa 72 segmentos. t=0 contiene solo el foco. Parámetros acotados: tasas 0–200 m/min, flanco >0, H+B>0 y duración 1–120 min. La representación se drapea sobre el terreno; ese drapeado no calcula efecto de pendiente.
+
+No aplica Rothermel, FARSITE, FWI ni una correlación arbitraria entre temperatura/viento y propagación. La instantánea meteorológica conserva procedencia, lugar, hora y estado de caché; el viento horario se trata como fijo y uniforme. Las tasas son supuestos visibles; la velocidad del viento no se usa como velocidad del frente. Fuente para delimitar los datos que faltan para un modelo físico: https://www.nwcg.gov/publications/pms437/fuels/surface-fuel-model-selection .
+
+
+## Motor espacial de entrenamiento v2
+
+GET autenticado fire-context prepara una grilla sobre el bbox de parcelas: nominal 60 m o más si el DEM es más grueso, máximo 25.000 celdas. Alturas del DEM por bilineal; fuera de cobertura null. El NDVI válido se muestrea por celda: 0–0,2 cobertura mixta de baja señal, 0,2–0,5 vegetación media, >=0,5 alta señal. Son umbrales de borrador, no separación validada de pastizal/matorral/bosque. NDVI negativo, NoData o fuera de imagen quedan desconocidos. Agua procede de polígonos cartográficos explícitos. No se interpretan colores de capturas ni se georreferencia Google Maps automáticamente.
+
+Dijkstra calcula tiempos de recorrido en ocho vecinos. La tasa direccional combina frontal/retroceso/flanco introducidos por el usuario mediante una elipse radial orientada al destino del viento. El tiempo por arista es distancia horizontal / (tasa direccional × factor de cobertura × factor de pendiente). La cobertura entre celdas usa media armónica de sus factores. Pendiente firmada = diferencia de cotas / distancia horizontal; factor exp(K×pendiente) acotado a [0,25,4], con K configurable 0–5. Esta fórmula es una regla explícita de ejercicio sin calibración Rothermel/FARSITE. No convertir estos tiempos en predicción o ventanas de evacuación.
+
+El agua y factores cero son inaccesibles. Desconocido bloquea por defecto; el usuario puede aceptar una hipótesis de avance allí. Sin elevación siempre bloquea. Se impide atravesar esquinas de barreras diagonales. Las celdas alcanzadas se dibujan como bandas de filas que conservan huecos de agua/desconocido, no como una envolvente que los rellene. Los datos y supuestos se congelan al preparar. Las zonas manuales revisables prevalecen sobre el borrador, incluyendo cambios expresamente introducidos de cobertura.
+
+
+## Hipótesis editable de respuesta al viento
+
+La dirección manual usa la misma convención de procedencia meteorológica. La conversión al destino suma 180°. Para velocidad V, referencia Vr>0 y tasas base H/B/F, la respuesta activa usa H'=clip(F+(H-F)V/Vr,0,200), B'=clip(F+(B-F)V/Vr,0,200), F'=F. V=0 produce H'=B'=F'=F. Si la respuesta está desactivada, V>0 conserva H/B/F. La regla está separada en fireWind.js y no pretende representar una función física de propagación. El solver espacial recibe las tasas efectivas y aplica sus factores de cobertura y pendiente ya declarados. Fuente, velocidad, referencia, respuesta y tasas base/efectivas se guardan en la instantánea del ejercicio en memoria.

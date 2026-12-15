@@ -1,0 +1,114 @@
+{
+  "job": "3696f424-ad6f-433d-aba8-14bdf9f15689",
+  "status": "COMPLETED",
+  "error": "",
+  "result": {
+    "satellite_products_version": 4,
+    "product_metadata": {
+      "TRUE_COLOR": {
+        "resolution_m": 10,
+        "width": 540,
+        "height": 592,
+        "valid_fraction_aoi": 0.3262
+      },
+      "FALSE_COLOR": {
+        "resolution_m": 10,
+        "width": 540,
+        "height": 592,
+        "valid_fraction_aoi": 0.3262
+      },
+      "NDVI": {
+        "resolution_m": 10,
+        "width": 540,
+        "height": 592,
+        "valid_fraction_aoi": 0.3262
+      },
+      "NDMI": {
+        "resolution_m": 20,
+        "width": 270,
+        "height": 296,
+        "valid_fraction_aoi": 0.3262
+      },
+      "NBR": {
+        "resolution_m": 20,
+        "width": 270,
+        "height": 296,
+        "valid_fraction_aoi": 0.3262
+      }
+    },
+    "method": "Reflectancia L2A + SCL \u00b7 \u00edndices de diferencia normalizada",
+    "dataset_id": "21f0cac4-860a-46c6-9a3e-b65c49c5fd7e",
+    "acquired_at": "2026-11-20T14:51:58.489000+00:00",
+    "summary": {
+      "valid_percent": 32.6
+    },
+    "statistics": {
+      "NDVI": {
+        "mean": 0.3951,
+        "min": 0.0814,
+        "max": 0.7047
+      },
+      "NDMI": {
+        "mean": 0.0548,
+        "min": -0.1917,
+        "max": 0.4455
+      },
+      "NBR": {
+        "mean": 0.2452,
+        "min": -0.0591,
+        "max": 0.628
+      }
+    },
+    "resolution_m": 10,
+    "limitations": [
+      "\u00cdndices espectrales, no diagn\u00f3stico de combustible ni severidad de incendio validada.",
+      "No calcular dNBR sin dos escenas alineadas y v\u00e1lidas en las mismas celdas."
+    ],
+    "elapsed_seconds": 19.208,
+    "dataset_checksum": "ccbbaa02b458e6a80c327784bddf1524c37f210505b786d196599a90f5c10f00",
+    "algorithm_version": "foresta-territorial-1"
+  },
+  "images": {
+    "TRUE_COLOR": {
+      "size": [
+        540,
+        592
+      ],
+      "resolution_m": 10,
+      "path": "C:\\Users\\cristobal\\Programacion\\comunidad\\foresta-backend\\.territorial\\datasets\\21f0cac4-860a-46c6-9a3e-b65c49c5fd7e\\TRUE_COLOR.png"
+    },
+    "FALSE_COLOR": {
+      "size": [
+        540,
+        592
+      ],
+      "resolution_m": 10,
+      "path": "C:\\Users\\cristobal\\Programacion\\comunidad\\foresta-backend\\.territorial\\datasets\\21f0cac4-860a-46c6-9a3e-b65c49c5fd7e\\FALSE_COLOR.png"
+    },
+    "NDVI": {
+      "size": [
+        540,
+        592
+      ],
+      "resolution_m": 10,
+      "path": "C:\\Users\\cristobal\\Programacion\\comunidad\\foresta-backend\\.territorial\\datasets\\21f0cac4-860a-46c6-9a3e-b65c49c5fd7e\\NDVI.png"
+    },
+    "NDMI": {
+      "size": [
+        270,
+        296
+      ],
+      "resolution_m": 20,
+      "path": "C:\\Users\\cristobal\\Programacion\\comunidad\\foresta-backend\\.territorial\\datasets\\21f0cac4-860a-46c6-9a3e-b65c49c5fd7e\\NDMI.png"
+    },
+    "NBR": {
+      "size": [
+        270,
+        296
+      ],
+      "resolution_m": 20,
+      "path": "C:\\Users\\cristobal\\Programacion\\comunidad\\foresta-backend\\.territorial\\datasets\\21f0cac4-860a-46c6-9a3e-b65c49c5fd7e\\NBR.png"
+    }
+  },
+  "numeric_checks_passed": true
+}

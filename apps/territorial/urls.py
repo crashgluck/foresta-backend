@@ -1,7 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import (ManifestView, LayerView, PreferenceView, WeatherView, SatelliteView,
-    TerrainTileView, ProfileView, JobViewSet, ScenarioViewSet, SatelliteImageView, VectorDatasetView)
+    TerrainTileView, ProfileView, JobViewSet, ScenarioViewSet, SatelliteImageView, VectorDatasetView, FireContextView)
 from .imports import UploadView
 from .administration import TerritorialAdminView, TerritorialAdminAction, DatasetAdminAction
 
@@ -19,6 +19,7 @@ urlpatterns = [
     path('satellite/', SatelliteView.as_view()),
     path('terrain/<uuid:dataset_id>/<int:z>/<int:x>/<int:y>/', TerrainTileView.as_view()),
     path('profile/', ProfileView.as_view()),
+    path('fire-context/', FireContextView.as_view()),
     path('uploads/', UploadView.as_view()),
     path('vectors/<uuid:dataset_id>/', VectorDatasetView.as_view()),
     path('imagery/<uuid:dataset_id>/<str:product>/', SatelliteImageView.as_view()),

@@ -164,6 +164,24 @@ class ProfileView(APIView):
             'limitations': 'Distancia horizontal aproximada; perfil limitado por resolución/datum del DEM.'})
 
 
+class FireContextView(APIView):
+    permission_classes = [TerritorialPermission]
+    throttle_classes = [ProviderThrottle]
+
+    def get(self, request):
+        dem_id = serializers.UUIDField().run_validation(request.query_params.get('dem'))
+        dem = get_object_or_404(Dataset, pk=dem_id, active=True, kind__in=['DEM', 'DSM'])
+        satellite = None
+        if request.query_params.get('satellite'):
+            satellite_id = serializers.UUIDField().run_validation(request.query_params['satellite'])
+            satellite = get_object_or_404(Dataset, pk=satellite_id, active=True, kind='SATELLITE')
+        try:
+            from .fire_context import build_context
+            return Response(build_context(dem, satellite))
+        except (ValueError, FileNotFoundError, KeyError) as exc:
+            raise serializers.ValidationError('No se pudo preparar terreno/vegetación: ' + (str(exc) if isinstance(exc, ValueError) else 'falta un artefacto válido.'))
+
+
 class SatelliteImageView(APIView):
     permission_classes = [TerritorialPermission]
 

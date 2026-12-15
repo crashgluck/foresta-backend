@@ -2,6 +2,7 @@
 import hashlib
 import json
 import logging
+import math
 import time
 from datetime import timedelta
 from urllib.error import HTTPError, URLError
@@ -140,16 +141,24 @@ def satellite_search(start, end, clouds, bbox=None, source='cdse'):
         if not isinstance(features, list):
             raise ProviderUnavailable('Catálogo STAC inválido.')
         scenes = []
+        known_clouds = []
         for f in features:
             p = f.get('properties', {})
             cloud = p.get('eo:cloud_cover')
-            if cloud is None or cloud > clouds:
+            if not isinstance(cloud, (int, float)) or not math.isfinite(cloud) or not 0 <= cloud <= 100:
+                continue
+            known_clouds.append(cloud)
+            if cloud > clouds:
                 continue
             scenes.append({'id': f['id'], 'datetime': p.get('datetime') or p.get('start_datetime'),
                 'cloud_cover': cloud, 'bbox': f.get('bbox'), 'collection': f.get('collection'),
                 'assets': f.get('assets', {}), 'properties': p})
         scenes.sort(key=lambda f: f['datetime'] or '', reverse=True)
         return {'scenes': scenes, 'source': base, 'cloud_limit': clouds,
+            'candidate_count': len(features), 'minimum_cloud_cover': min(known_clouds) if known_clouds else None,
+            'unknown_cloud_count': len(features) - len(known_clouds),
+            'searched_start': str(start), 'searched_end': str(end),
+            'empty_reason': None if scenes else 'date_range' if not features else 'cloud_filter' if known_clouds else 'cloud_metadata',
             'truncated': bool(raw.get('links') and any(x.get('rel') == 'next' for x in raw['links'])),
             'limitations': 'Nubosidad de escena completa; no certifica cielo despejado en Foresta. Máximo 30 candidatos por consulta.'}
-    return cached('sentinel-stac-' + source, [parameters, clouds], fetch, 21600)
+    return cached('sentinel-stac-' + source, [2, parameters, clouds], fetch, 21600)
