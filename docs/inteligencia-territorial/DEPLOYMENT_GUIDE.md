@@ -29,15 +29,15 @@ No usar prefijos VITE para credenciales. `OPEN_METEO_API_KEY` se envía solo al 
 Puede ser la máquina local o un servicio separado con acceso a la misma base y carpeta de artefactos. **Un worker que use otra base no consume automáticamente la cola del hosting**: configurar conexión y almacenamiento compartidos, o transferir los artefactos y metadatos mediante un procedimiento autorizado. No hay sincronización remota implícita.
 
 ```powershell
-..\venv\Scripts\python.exe -m pip install -r requirements-geospatial.txt
-..\venv\Scripts\python.exe manage.py import_territorial_dem --provider copernicus
-..\venv\Scripts\python.exe manage.py process_territorial_jobs --max-jobs 1
+.\.venv310\Scripts\python.exe -m pip install -r requirements-geospatial.txt
+.\.venv310\Scripts\python.exe manage.py import_territorial_dem --provider copernicus
+.\.venv310\Scripts\python.exe manage.py process_territorial_jobs --max-jobs 1
 ```
 
 En redes que cortan rangos COG grandes:
 
 ```powershell
-..\venv\Scripts\python.exe manage.py import_territorial_dem --provider copernicus --cache-source
+.\.venv310\Scripts\python.exe manage.py import_territorial_dem --provider copernicus --cache-source
 ```
 
 Guarda una sola copia de la tesela pública (~23 MB para la tesela usada en validación) y reutiliza fragmentos completos. El recorte por defecto agrega 0,07° a cada lado del AOI; aumentar buffer o importar mosaico si una cuenca toca el borde. No se afirma que este buffer cierre todas las cuencas.
@@ -45,7 +45,7 @@ Guarda una sola copia de la tesela pública (~23 MB para la tesela usada en vali
 GeoTIFF local:
 
 ```powershell
-..\venv\Scripts\python.exe manage.py import_territorial_dem --file C:\datos\dem.tif --name "Levantamiento real" --vertical-datum "Datum del levantamiento" --resolution 1 --bbox -71.30 -32.55 -71.29 -32.54
+.\.venv310\Scripts\python.exe manage.py import_territorial_dem --file C:\datos\dem.tif --name "Levantamiento real" --vertical-datum "Datum del levantamiento" --resolution 1 --bbox -71.30 -32.55 -71.29 -32.54
 ```
 
 El nombre de la opción de datum no hace una transformación vertical; debe describir el origen. Sin CRS o con NoData/unidades no admisibles se rechaza. Máximo dos millones de celdas de importación y un millón de análisis. La resolución de análisis no se fuerza por debajo de la resolución declarada. Comprobar precisión del levantamiento de origen antes de utilizarlo.
@@ -80,13 +80,13 @@ VITE_APP_BASE_NAME=/foresta/
 
 ```powershell
 # Desde foresta-backend; nunca modifica db.sqlite3 operacional:
-..\venv\Scripts\python.exe tools/territorial_qa.py setup
-..\venv\Scripts\python.exe tools/territorial_qa.py import_territorial_dem --cache-source
-..\venv\Scripts\python.exe tools/territorial_qa.py runserver 127.0.0.1:8010 --noreload
-..\venv\Scripts\python.exe tools/territorial_qa.py test --noinput
-..\venv\Scripts\python.exe tools/territorial_live.py providers
-..\venv\Scripts\python.exe tools/territorial_live.py analysis
-..\venv\Scripts\python.exe tools/territorial_live.py satellite
+.\.venv310\Scripts\python.exe tools/territorial_qa.py setup
+.\.venv310\Scripts\python.exe tools/territorial_qa.py import_territorial_dem --cache-source
+.\.venv310\Scripts\python.exe tools/territorial_qa.py runserver 127.0.0.1:8010 --noreload
+.\.venv310\Scripts\python.exe tools/territorial_qa.py test --noinput
+.\.venv310\Scripts\python.exe tools/territorial_live.py providers
+.\.venv310\Scripts\python.exe tools/territorial_live.py analysis
+.\.venv310\Scripts\python.exe tools/territorial_live.py satellite
 ```
 
 `setup` copia solamente códigos/geometrías de la SQLite local en modo lectura y crea usuarios de QA con contraseña aleatoria guardada en una carpeta ignorada. El modo noncommercial solo se usa para evaluación local. No constituye autorización para producción.
@@ -116,7 +116,7 @@ Para desactivar temporalmente, retirar el acceso de navegación/ruta y dejar las
 Antes de recalcular hidrología, importa polígonos WGS84 válidos desde un archivo Overpass JSON o GeoJSON de fuente identificada:
 
 ```powershell
-..\venv\Scripts\python.exe manage.py import_territorial_water --file C:\datos\agua-overpass.json
+.\.venv310\Scripts\python.exe manage.py import_territorial_water --file C:\datos\agua-overpass.json
 ```
 
 Este comando importa archivos locales y no consulta proveedores. Conserva checksum y dataset separado; la muestra QA usa cinco vías de OpenStreetMap. No migra datos de QA a producción. Los análisis anteriores a v6 no se reutilizan para la animación corregida. Mantener worker activo para procesar las solicitudes nuevas.
@@ -164,3 +164,19 @@ python manage.py shell -c "from django.utils import timezone; from apps.territor
 ```
 
 Esto conserva parámetros e historial; no reejecuta ni borra artefactos. Solicita Procesar COG otra vez y ejecuta process_territorial_jobs --max-jobs 1 (o --job con el ID nuevo). El aviso de clave JWT corta es independiente del timeout y no se cambia automáticamente. Una caída persistente de MySQL sigue necesitando recuperación del servicio: estas fronteras de conexión evitan reutilizar sesiones inactivas, no garantizan disponibilidad de la base.
+
+
+## OpenBLAS pthread_create / límite de hilos del hosting
+
+La traza del 15/12 muestra OpenBLAS intentando 32 hilos al importar NumPy, incluso desde openpyxl durante los checks iniciales de Django. Configurar hilos antes de iniciar Python, en la terminal y en las variables de entorno de la aplicación Python/Passenger:
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 GDAL_NUM_THREADS=1 OPJ_NUM_THREADS=1 TERRITORIAL_DOWNLOAD_THREADS=1
+python manage.py import_territorial_dem --provider copernicus --cache-source
+```
+
+Después de aplicar el código corregido, manage.py y passenger_wsgi.py configuran por defecto un hilo antes de importar Django; base.py cubre otras entradas. Valores ya definidos en el entorno se respetan: si el hosting fuerza 32, cambiarlos explícitamente a 1. Una variable en .env puede llegar tarde si NumPy se inicializó antes; preferir variables del proceso/hosting. El downloader usa una petición cada vez por defecto, sin crear pool cuando el valor es 1; soporta hasta cuatro por configuración explícita.
+
+El importador directo ahora usa el mismo ámbito de renovación de conexiones que el worker y renueva antes de guardar metadatos tras el sombreado. OperationalError informa fallo de base de datos, sin atribuirlo a CRS ni revelar detalles privados. No se reintentan escrituras automáticamente. Reutiliza la tesela local de --cache-source si ya está completa.
+
+Paquete actualizado artifacts/territorial/hosting-resource-fix.zip: incluye el parche previo de MySQL y los nuevos archivos de arranque/importación. Respalda y revisa diferencias antes de reemplazar módulos completos en la raíz del backend. El ZIP no incluye .env, credenciales ni bases; el ejemplo .env.example solo documenta las variables. Reiniciar Passenger tras configurar las variables. No lanzar importador y workers simultáneamente mientras la cuenta esté al límite. Si ni siquiera puede crear un proceso con estos límites, revisar NPROC/memoria de la cuenta desde cPanel o soporte del hosting; limitar hilos no libera procesos ya existentes.

@@ -2,8 +2,10 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from config.runtime import require_python_310
 
 
+require_python_310()
 BASE_DIR = Path(__file__).resolve().parents[2]
 ENV_FILE = BASE_DIR / ".env"
 ENV_REAL_FILE = BASE_DIR / ".env.real"

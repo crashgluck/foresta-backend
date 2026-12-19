@@ -17,3 +17,6 @@ artifacts/territorial/private/
 
 # Synthetic QA database (never commit test sessions or generated records)
 artifacts/qa-isolated/
+
+.venv310/
+.python310-runtime/

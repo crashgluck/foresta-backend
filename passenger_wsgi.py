@@ -10,6 +10,9 @@ if str(BASE_DIR) not in sys.path:
 os.environ.setdefault('DJANGO_ENV', 'production')
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 
+from config.runtime import configure_native_threads
+configure_native_threads()
+
 from django.core.wsgi import get_wsgi_application
 
 

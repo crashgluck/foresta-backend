@@ -38,6 +38,20 @@ class WorkerConnectionTests(SimpleTestCase):
 
 
 class WorkerLifecycleTests(TransactionTestCase):
+    def test_no_pending_jobs_reports_running_state_without_reexecuting(self):
+        from io import StringIO
+        from django.utils import timezone
+        user=User.objects.create_user(email='idle-worker-test@example.invalid',password='test-only',role='OPERADOR')
+        job=AnalysisJob.objects.create(kind='SATELLITE',created_by=user,status='RUNNING',started_at=timezone.now())
+        output=StringIO()
+        with patch('apps.territorial.processing.execute') as execute:
+            call_command('process_territorial_jobs',stdout=output)
+        execute.assert_not_called()
+        job.refresh_from_db()
+        self.assertEqual(job.status,'RUNNING')
+        self.assertIn('No hay trabajos PENDING',output.getvalue())
+        self.assertIn(str(job.pk),output.getvalue())
+
     def test_lost_connection_records_failure_and_next_job_runs_without_reexecuting_work(self):
         user = User.objects.create_user(email='worker-test@example.invalid',password='test-only',role='OPERADOR')
         first = AnalysisJob.objects.create(kind='SATELLITE',created_by=user)

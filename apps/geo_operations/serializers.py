@@ -161,6 +161,12 @@ class GeoAssetSerializer(serializers.ModelSerializer):
         except DjangoValidationError as exc:
             raise serializers.ValidationError({'geometry': exc.messages})
 
+        from apps.geo_operations.electrical import validate_inventory_properties
+        attrs['properties'] = validate_inventory_properties(
+            attrs.get('properties', instance.properties if instance else {}), geometry,
+            instance.pk if instance else None,
+        )
+
         attrs['geometry_type'] = summary.geometry_type
         attrs['bbox'] = list(summary.bbox)
         attrs['min_lng'], attrs['min_lat'], attrs['max_lng'], attrs['max_lat'] = summary.bbox
@@ -236,6 +242,11 @@ class GeoAssetMapSerializer(serializers.ModelSerializer):
             'id',
             'title',
             'code',
+            'description',
+            'observations',
+            'installation_date',
+            'last_inspection_date',
+            'is_active',
             'category',
             'category_slug',
             'category_name',

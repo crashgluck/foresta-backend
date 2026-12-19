@@ -3,9 +3,13 @@
 import os
 import sys
 
+from config.runtime import configure_native_threads, require_python_310
+
 
 def main():
     """Run administrative tasks."""
+    require_python_310()
+    configure_native_threads()
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
     try:
         from django.core.management import execute_from_command_line

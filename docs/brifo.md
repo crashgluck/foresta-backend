@@ -19,7 +19,7 @@ Las preferencias de capas (visibilidad, opacidad, orden) y filtros se guardan po
 
 ## Arquitectura e integración
 
-Se conserva Django 6/DRF, JWT, roles, auditoría y borrado lógico; React 19/Vite, Material UI, React Router, cliente HTTP con renovación de sesión y Leaflet. No se añaden PostGIS, servicios ni dependencias de infraestructura. El módulo es una app Django `apps.brifo` y una funcionalidad React `src/features/brifo`, cargada de forma diferida. Componentes separados para mapa, inventario/capas, editor, incidentes, parcelas, diálogos y reproductor; el estado y las operaciones viven en un hook de funcionalidad.
+Se conserva Django 5.2 LTS/DRF, JWT, roles, auditoría y borrado lógico; React 19/Vite, Material UI, React Router, cliente HTTP con renovación de sesión y Leaflet. No se añaden PostGIS, servicios ni dependencias de infraestructura. El módulo es una app Django `apps.brifo` y una funcionalidad React `src/features/brifo`, cargada de forma diferida. Componentes separados para mapa, inventario/capas, editor, incidentes, parcelas, diálogos y reproductor; el estado y las operaciones viven en un hook de funcionalidad.
 
 | Registro | Persistencia / relación |
 | --- | --- |

@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parents[2]
 env_path = BASE_DIR / '.env'
 load_dotenv(env_path if env_path.exists() else BASE_DIR / '.env.real')
+from config.runtime import configure_native_threads
+configure_native_threads()
 logger = logging.getLogger(__name__)
 
 # Persistent private data; never place this directory inside the React build or public_html.

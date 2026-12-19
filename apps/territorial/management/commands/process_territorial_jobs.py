@@ -34,7 +34,16 @@ class Command(BaseCommand):
         qs = AnalysisJob.objects.filter(status='PENDING').order_by('created_at')
         if options['job']:
             qs = qs.filter(pk=options['job'])
-        for row in list(qs[:max(1, min(options['max_jobs'], 20))]):
+        rows = list(qs[:max(1, min(options['max_jobs'], 20))])
+        if not rows:
+            self.stdout.write('No hay trabajos PENDING para ejecutar.')
+            active = AnalysisJob.objects.filter(status='RUNNING').order_by('started_at')
+            if options['job']:
+                active = active.filter(pk=options['job'])
+            for row in active[:5]:
+                self.stdout.write(f'{row.pk} RUNNING desde {row.started_at}. Verifica si hay un worker activo antes de recuperar.')
+            return
+        for row in rows:
             refresh_worker_connections()
             # Atomic compare-and-set works on SQLite/MySQL/Postgres, without a new queue server.
             claimed = AnalysisJob.objects.filter(pk=row.pk, status='PENDING', cancel_requested=False).update(

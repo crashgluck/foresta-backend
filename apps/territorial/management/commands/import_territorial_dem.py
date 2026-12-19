@@ -7,8 +7,10 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db import OperationalError
 
 from apps.territorial.conf import DEFAULT_BBOX, data_root, option
+from apps.territorial.worker_db import worker_connection_scope, refresh_worker_connections
 
 
 class Command(BaseCommand):
@@ -27,6 +29,10 @@ class Command(BaseCommand):
         parser.add_argument('--acquired-at', help='Fecha ISO real del levantamiento; no fecha de descarga.')
 
     def handle(self, *args, **options):
+        with worker_connection_scope():
+            return self.import_dem(options)
+
+    def import_dem(self, options):
         try:
             from apps.territorial.processing import ingest_raster
             from apps.territorial.extent import territory_bbox
@@ -71,9 +77,10 @@ class Command(BaseCommand):
             row = ingest_raster(str(path), name=options['name'], source=source, source_url=source_url,
                 bbox=bbox, resolution_m=options['resolution'], vertical_datum=datum,
                 license_label=license_label,
-                acquired_at=datetime.fromisoformat(options['acquired_at']) if options['acquired_at'] else None)
+                acquired_at=datetime.fromisoformat(options['acquired_at'].replace('Z', '+00:00')) if options['acquired_at'] else None)
             if isinstance(path, Path) and path.is_relative_to(data_root()):
                 row.metadata['original_artifact'] = path.relative_to(data_root()).as_posix()
+                refresh_worker_connections()
                 row.save(update_fields=['metadata'])
             self.stdout.write(self.style.SUCCESS(f'Dataset {row.pk}: {row.metadata["width"]} × {row.metadata["height"]}; '
                 f'elevación {row.metadata["min_elevation_m"]}–{row.metadata["max_elevation_m"]} m; bbox {row.bbox}'))
@@ -81,6 +88,8 @@ class Command(BaseCommand):
             raise CommandError('Instala requirements-geospatial.txt en el worker local.') from exc
         except CommandError:
             raise
+        except OperationalError:
+            raise CommandError('La base de datos no está disponible durante la importación. Revisa MySQL y vuelve a ejecutar cuando se restablezca la conexión.') from None
         except Exception as exc:
             # Upstream exception strings may contain an API key; do not print them.
             raise CommandError(f'No fue posible importar el DEM ({type(exc).__name__}). Revisa conectividad, cobertura, CRS y unidades.') from None
@@ -133,8 +142,12 @@ class Command(BaseCommand):
                     if attempt == 2:
                         raise
                     time.sleep(.5)
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            parts = list(pool.map(fetch, range(count)))
+        workers = max(1, min(4, int(option('TERRITORIAL_DOWNLOAD_THREADS', '1'))))
+        if workers == 1:
+            parts = [fetch(index) for index in range(count)]
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                parts = list(pool.map(fetch, range(count)))
         temp = path.with_suffix('.part')
         with temp.open('wb') as output:
             for part in parts:

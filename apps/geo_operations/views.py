@@ -68,6 +68,8 @@ class GeoAssetViewSet(CachedModelViewSet):
         'retrieve': UserRole.CONSULTA,
         'map': UserRole.CONSULTA,
         'choices': UserRole.CONSULTA,
+        'electrical_impact': UserRole.CONSULTA,
+        'sectors': UserRole.CONSULTA,
         'export': UserRole.CONSULTA,
         'monthly_report': UserRole.CONSULTA,
         'monthly_report_pdf_job': UserRole.CONSULTA,
@@ -152,6 +154,8 @@ class GeoAssetViewSet(CachedModelViewSet):
                 'bbox': asset.bbox,
                 'status': asset.operational_status,
                 'criticality': asset.criticality,
+                'electrical': asset.properties.get('electrical'),
+                'located_sector': asset.properties.get('located_sector'),
             },
         )
 
@@ -168,11 +172,28 @@ class GeoAssetViewSet(CachedModelViewSet):
     def map(self, request):
         def payload():
             queryset = self.filter_queryset(self.get_queryset())
-            assets = filter_assets_by_task_status(queryset[:2000], request.query_params.get('task_status'))[:1000]
+            assets = filter_assets_by_task_status(queryset, request.query_params.get('task_status'))
             serializer = GeoAssetMapSerializer(assets, many=True, context={'request': request})
             return serializer.data
 
         return cached_api_response('geo-operations:asset-map', request, settings.GEO_MAP_CACHE_SECONDS, payload)
+
+    @decorators.action(detail=False, methods=['get'])
+    def sectors(self, request):
+        from apps.brifo.models import Sector
+        return response.Response(list(Sector.objects.values('id', 'code', 'name', 'geometry', 'validation')))
+
+    @decorators.action(detail=False, methods=['get'], url_path='electrical-impact')
+    def electrical_impact(self, request):
+        from apps.brifo.models import Sector
+        from apps.geo_operations.electrical import simulate_impact
+        try:
+            cut = int(request.query_params.get('cut', ''))
+        except (ValueError, TypeError):
+            raise exceptions.ValidationError({'cut': 'Se requiere el identificador del elemento interrumpido.'})
+        # Always evaluate the complete inventory, independently of display filters/bbox.
+        payload = simulate_impact(list(GeoAsset.objects.select_related('category')), list(Sector.objects.all()), cut)
+        return response.Response(payload)
 
     @decorators.action(detail=False, methods=['get'], url_path='monthly-report')
     def monthly_report(self, request):

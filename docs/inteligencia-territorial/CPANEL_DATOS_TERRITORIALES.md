@@ -67,7 +67,7 @@ Archivos regenerados, relativos a `foresta-backend/`:
 El ZIP necesita los nuevos endpoints del backend y la sección administrativa del frontend. La aplicación actualmente publicada no conoce este formato hasta que despliegues estos cambios.
 
 1. Conserva el respaldo habitual de la base productiva y del almacenamiento territorial existente. Actualiza el código de ambos repositorios mediante tu procedimiento de despliegue; no reemplaces `.env`, `db.sqlite3`, `media/` ni carpetas persistentes.
-2. En cPanel, identifica el intérprete de la aplicación Python y su directorio raíz. Este repositorio exige Django 6.0.4, compatible con Python **3.12, 3.13 o 3.14**. Comprueba `python --version` dentro del entorno virtual seleccionado. No presupongas que el Python predeterminado de Passenger es el mismo. [Compatibilidad Django](https://docs.djangoproject.com/en/6.0/releases/6.0/), [Application Manager](https://docs.cpanel.net/cpanel/software/application-manager/).
+2. En cPanel, identifica el intérprete de la aplicación Python y su directorio raíz. Este repositorio requiere **Python 3.10.x** y Django 5.2 LTS. Comprueba `python --version` dentro del entorno virtual seleccionado. No presupongas que el Python predeterminado de Passenger es el mismo. [Compatibilidad Django](https://docs.djangoproject.com/en/5.2/releases/5.2/), [Application Manager](https://docs.cpanel.net/cpanel/software/application-manager/).
 3. Crea una carpeta privada persistente **fuera de `public_html`, `media`, `staticfiles`, el build de React y los directorios de releases**. Por ejemplo, `/home/TU_USUARIO/foresta-territorial-data`. Si ya hay datos, conserva su ruta actual y sus archivos; no inicialices un directorio vacío por encima de ellos.
 4. Configura en el entorno de Passenger y en el entorno del comando/cron:
 
@@ -148,13 +148,13 @@ Si cPanel **no** permite GIS, deja procesamiento deshabilitado. En el computador
 
 ```powershell
 cd C:\Users\crisv\Programacion\final_adm_foresta\foresta-backend
-..\venv\Scripts\python.exe -m pip install -r requirements-geospatial.txt
+.\.venv310\Scripts\python.exe -m pip install -r requirements-geospatial.txt
 # Usa la base aislada ya preparada con las geometrías reales:
-..\venv\Scripts\python.exe tools/territorial_qa.py import_territorial_dem --file C:\datos\nuevo-dem.tif --name "Nuevo terreno" --resolution 30 --vertical-datum "DATUM_REAL"
+.\.venv310\Scripts\python.exe tools/territorial_qa.py import_territorial_dem --file C:\datos\nuevo-dem.tif --name "Nuevo terreno" --resolution 30 --vertical-datum "DATUM_REAL"
 # O configura OPENTOPOGRAPHY_API_KEY en el entorno y ejecuta:
-..\venv\Scripts\python.exe tools/territorial_qa.py import_territorial_dem --provider opentopography --demtype COP30
+.\.venv310\Scripts\python.exe tools/territorial_qa.py import_territorial_dem --provider opentopography --demtype COP30
 # El comando informa el UUID. Usa un nombre de ZIP nuevo:
-..\venv\Scripts\python.exe tools/territorial_qa.py territorial_bundle export --dataset UUID_LOCAL --file C:\datos\nuevo-terreno.zip
+.\.venv310\Scripts\python.exe tools/territorial_qa.py territorial_bundle export --dataset UUID_LOCAL --file C:\datos\nuevo-terreno.zip
 ```
 
 También puedes usar la administración local con `TERRITORIAL_PROCESSING_ENABLED=true`, subir el GeoTIFF o pedir Sentinel y ejecutar `process_territorial_jobs` con **esa misma configuración local**. Para la base aislada: `python tools/territorial_qa.py process_territorial_jobs --max-jobs 1`. Exporta el dataset terminado desde la UI o `territorial_bundle export`. Los ZIP satelitales incluyen TRUE_COLOR, FALSE_COLOR, NDVI, NDMI y NBR; pueden importarse en cPanel sin GIS y quedan disponibles sin reemplazar imágenes anteriores. No incluyen los arrays científicos `indices.npz`; consérvalos localmente si necesitas recalcular. La descarga remota Sentinel depende de disponibilidad COG, fechas y nubes; no se afirma que se haya actualizado imagery real en esta sesión.
@@ -164,9 +164,9 @@ También puedes usar la administración local con `TERRITORIAL_PROCESSING_ENABLE
 Desde `foresta-backend`, con las dependencias GIS instaladas:
 
 ```powershell
-..\venv\Scripts\python.exe tools/territorial_qa.py setup
-..\venv\Scripts\python.exe tools/territorial_qa.py import_territorial_dem --provider copernicus --cache-source --bbox -71.3911 -32.6308 -71.1935 -32.4374 --resolution 30
-..\venv\Scripts\python.exe tools/territorial_qa.py territorial_bundle export --dataset UUID_INFORMADO --file artifacts/territorial/otro-paquete.zip
+.\.venv310\Scripts\python.exe tools/territorial_qa.py setup
+.\.venv310\Scripts\python.exe tools/territorial_qa.py import_territorial_dem --provider copernicus --cache-source --bbox -71.3911 -32.6308 -71.1935 -32.4374 --resolution 30
+.\.venv310\Scripts\python.exe tools/territorial_qa.py territorial_bundle export --dataset UUID_INFORMADO --file artifacts/territorial/otro-paquete.zip
 ```
 
 `setup` solo escribe en QA. Si la SQLite local no tiene geometrías, lee de `data.json` únicamente códigos y coordenadas de parcelas; nunca carga la exportación completa. El comando de exportación rechaza un destino ya existente. Los hashes del gzip/ZIP pueden variar entre regeneraciones por sus timestamps; el checksum raster histórico permite comparar el terreno.

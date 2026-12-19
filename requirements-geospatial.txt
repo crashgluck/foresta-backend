@@ -1,7 +1,7 @@
 # Optional processing worker/local CLI only. HTTP hosting uses requirements.txt.
 -r requirements.txt
-rasterio>=1.4.4,<2
-numpy>=2.4,<3
-pyproj>=3.7,<4
-shapely>=2.1,<3
-networkx>=3.5,<4
+rasterio~=1.4.3
+numpy~=2.2.0
+pyproj>=3.7,<3.7.2
+shapely~=2.1.0
+networkx~=3.4.0

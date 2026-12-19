@@ -342,7 +342,7 @@ def execute(job):
         p = job.parameters
         row = ingest_raster(str(artifact_path(p['upload_artifact'])), name=p['name'], kind=p['kind'],
             source='Levantamiento importado por usuario', resolution_m=p['resolution_m'], vertical_datum=p['vertical_datum'],
-            acquired_at=datetime.fromisoformat(p['acquired_at']) if p.get('acquired_at') else None,
+            acquired_at=datetime.fromisoformat(p['acquired_at'].replace('Z', '+00:00')) if p.get('acquired_at') else None,
             bbox=p.get('bbox'))
         row.metadata['original_artifact'] = p['upload_artifact']
         refresh_worker_connections()

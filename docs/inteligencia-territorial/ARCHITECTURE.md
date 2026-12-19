@@ -4,7 +4,7 @@ Fecha de trabajo: 11 de diciembre de 2026. Rama `feature/territorial-intelligenc
 
 ## Auditoría y decisiones
 
-El workspace contiene dos repositorios independientes. Frontend: React 19, JavaScript, Vite 7, MUI 7, Ant Design Icons, React Router, SWR, Axios/JWT, Leaflet y MUI X Charts. Backend: Django 6, DRF, SimpleJWT, modelos JSON de geometrías, MySQL en alojamiento y SQLite local. Hay configuración documentada de cPanel/Passenger y procesamiento de importaciones por cron.
+El workspace contiene dos repositorios independientes. Frontend: React 19, JavaScript, Vite 7, MUI 7, Ant Design Icons, React Router, SWR, Axios/JWT, Leaflet y MUI X Charts. Backend: Django 5.2 LTS, DRF, SimpleJWT, modelos JSON de geometrías, MySQL en alojamiento y SQLite local. Hay configuración documentada de cPanel/Passenger y procesamiento de importaciones por cron.
 
 Se inspeccionaron estructura, instrucciones AGENTS, navegación, guards, cliente HTTP, modelos, servicios de geometría, endpoints, migraciones, infraestructura de QA y despliegue. Existían cambios locales de BRIFO antes del trabajo; se conservaron. La auditoría de la SQLite se realizó en modo solo lectura: 840 geometrías de parcelas, cero GeoAsset y cero tareas operacionales. Los elementos BRIFO incluyen estados PENDING, PROPOSED y VERIFIED; no se convierten propuestas en hechos.
 

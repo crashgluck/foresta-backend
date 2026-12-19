@@ -5,10 +5,10 @@ El generador tools/qa_environment.py fuerza DJANGO_ENV=local, SQLite y la ruta f
 Desde foresta-backend, con el Python del venv de la raíz:
 
 ```powershell
-..\venv\Scripts\python.exe tools/qa_environment.py seed --size 30
-..\venv\Scripts\python.exe tools/qa_environment.py seed --size 300
-..\venv\Scripts\python.exe tools/qa_environment.py seed --size 1500
-..\venv\Scripts\python.exe tools/qa_environment.py serve
+.\.venv310\Scripts\python.exe tools/qa_environment.py seed --size 30
+.\.venv310\Scripts\python.exe tools/qa_environment.py seed --size 300
+.\.venv310\Scripts\python.exe tools/qa_environment.py seed --size 1500
+.\.venv310\Scripts\python.exe tools/qa_environment.py serve
 ```
 
 Los tamaños son etapas acumulativas: al crecer conserva los registros QA previos; ejecutar un tamaño menor no reduce una base existente. Los casos y relaciones son deterministas, con fechas relativas para vencimientos. Repetir seed restablece las tareas QA a los estados del escenario, sin duplicarlas. La base generada se excluye de Git.

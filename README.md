@@ -1,4 +1,4 @@
-﻿# Backend Parcelas API (Django + DRF)
+# Backend Parcelas API (Django + DRF)
 
 Backend profesional para gestion de parcelas/lotes, propietarios, residentes, vehiculos, deudas, servicios, cortes, anotaciones y obras.
 
@@ -6,8 +6,8 @@ La entidad central del negocio es la **parcela** (`LETRA-NUMERO`, por ejemplo `N
 
 ## 1. Stack
 
-- Python 3.14+
-- Django 6
+- Python 3.10.x
+- Django 5.2 LTS
 - Django REST Framework
 - JWT (SimpleJWT)
 - drf-spectacular (OpenAPI / Swagger)
@@ -120,17 +120,29 @@ Base URL: `/api/v1/`
 
 ## 6. Instalacion
 
-Desde `backend/`:
+Desde `foresta-backend/`, crea un entorno nuevo con Python 3.10.
+
+En PowerShell:
+
+```powershell
+py -3.10 -m venv .venv310
+.\.venv310\Scripts\python.exe -c "from config.runtime import require_python_310; require_python_310()"
+.\.venv310\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+En Linux, macOS y PythonAnywhere:
 
 ```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# Linux/Mac
-source .venv/bin/activate
-
-pip install -r requirements.txt
+python3.10 -m venv .venv310
+source .venv310/bin/activate
+python -c "from config.runtime import require_python_310; require_python_310()" && python -m pip install -r requirements.txt
 ```
+
+En la pestaña **Web** de PythonAnywhere, selecciona Python 3.10 y apunta
+**Virtualenv** a la ruta absoluta de `.venv310`. En el archivo WSGI del panel,
+pon la ruta del repositorio en `sys.path`, configura `DJANGO_ENV=production` e
+importa `application` desde `config.wsgi`.
+[Configuración oficial de PythonAnywhere](https://help.pythonanywhere.com/pages/DeployExistingDjangoProject/).
 
 Copiar variables de entorno para desarrollo local (SQLite):
 
@@ -307,7 +319,7 @@ Hojas soportadas:
 Ejecutar:
 
 ```bash
-python manage.py test
+DB_ENGINE=sqlite python manage.py test --settings=config.settings.test --noinput
 ```
 
 Incluye pruebas de:

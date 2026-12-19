@@ -175,3 +175,10 @@ Playwright con datos reales de Meteo/DEM/NDVI y una zona manual de prueba verifi
 La traza productiva muestra 4031 al consultar territorio tras carga GIS y 2013 al guardar el estado de error con la misma conexión. Se añade worker_connection_scope y checkpoints antes de acceso a territorio/catálogo, caché persistente tras red, publicación de productos, importaciones y persistencia de estado. Solo cierran conexiones fuera de transacciones dentro del worker CLI. Se conserva el claim atómico y no hay reintento automático de etapas con efectos.
 
 60 pruebas territoriales pasan, cuatro nuevas: ámbito CLI aislado y respeto de atomic/autocommit=False; restauración de contexto ante excepción; error OperationalError(4031) simulado con guardado FAILED y siguiente trabajo COMPLETED sin reejecutar el primero; recuperación antigua por --job sin cambiar otros trabajos. Evidencia artifacts/territorial/worker-connection-tests.txt. Las pruebas usan SQLite y simulación de desconexión, no reproducen un wait_timeout real en MySQL/cPanel. No se ejecutaron cambios ni trabajos en el hosting desde esta sesión.
+
+
+## Arranque de hilos e importación directa — 15 diciembre 2026
+
+Se limita por defecto a un hilo OpenBLAS/OMP/MKL/NumExpr/GDAL/OpenJPEG antes de inicializar Django en CLI/Passenger, respetando valores explícitos del proceso. Downloader serial por defecto para evitar cuatro hilos extra. El importador DEM directo entra al ámbito de conexiones MySQL y renueva tras el sombreado antes de metadatos. Se distingue OperationalError de fallos de raster y se mantienen privados detalles del error.
+
+Se prueba inicialización de variables, preservación de configuración explícita, ámbito del importador y mensaje de fallo de base de datos. Importación NumPy y producto escalar real correctos con las seis variables en 1. La validación sigue siendo local; no se reprodujo la cuota CloudLinux/NPROC ni un timeout real de MySQL en el hosting. Evidencia: artifacts/territorial/hosting-resource-tests.txt.
