@@ -127,7 +127,7 @@ En PowerShell:
 ```powershell
 py -3.10 -m venv .venv310
 .\.venv310\Scripts\python.exe -c "from config.runtime import require_python_310; require_python_310()"
-.\.venv310\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv310\Scripts\python.exe -m pip install -r requirements-sqlite.txt
 ```
 
 En Linux, macOS y PythonAnywhere:
@@ -135,8 +135,12 @@ En Linux, macOS y PythonAnywhere:
 ```bash
 python3.10 -m venv .venv310
 source .venv310/bin/activate
-python -c "from config.runtime import require_python_310; require_python_310()" && python -m pip install -r requirements.txt
+python -c "from config.runtime import require_python_310; require_python_310()" && python -m pip install --no-cache-dir -r requirements-sqlite.txt
 ```
+
+Para un despliegue con `DB_ENGINE=mysql`, instala `requirements.txt`.
+Para el entorno SQLite con cuota reducida, consulta la
+[guía de instalación ligera](docs/PYTHONANYWHERE_SQLITE.md).
 
 En la pestaña **Web** de PythonAnywhere, selecciona Python 3.10 y apunta
 **Virtualenv** a la ruta absoluta de `.venv310`. En el archivo WSGI del panel,

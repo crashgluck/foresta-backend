@@ -19,4 +19,6 @@ artifacts/territorial/private/
 artifacts/qa-isolated/
 
 .venv310/
+.venv310-sqlite/
 .python310-runtime/
+artifacts/pythonanywhere/
