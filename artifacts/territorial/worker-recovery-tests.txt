@@ -1,0 +1,28 @@
+Creating test database for alias 'default'...
+
+..2026-12-15 00:41:51,814 [ERROR] apps.territorial.management.commands.process_territorial_jobs: Territorial worker failed for job 2a5f7f44-6b5b-4d7b-99e8-a91bd2c365a9
+Traceback (most recent call last):
+  File "C:\Users\cristobal\Programacion\comunidad\foresta-backend\apps\territorial\management\commands\process_territorial_jobs.py", line 58, in process
+    result = execute(row)
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1175, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1179, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1238, in _execute_mock_call
+    raise result
+django.db.utils.OperationalError: (4031, 'idle timeout')
+...
+----------------------------------------------------------------------
+Ran 5 tests in 0.188s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 5 test(s).
+System check identified no issues (0 silenced).
+2a5f7f44-6b5b-4d7b-99e8-a91bd2c365a9 FAILED Error de procesamiento. Revisa el registro del worker.
+3bbcb960-2fd2-48dc-bc8a-972bed5af541 COMPLETED 
+Recuperados: 1
+No hay trabajos PENDING para ejecutar.

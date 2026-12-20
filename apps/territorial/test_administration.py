@@ -42,6 +42,35 @@ class AdministrationTests(TestCase):
         export_bundle(self.row, result)
         return result.getvalue()
 
+    def test_fire_context_accepts_imported_ndvi_without_gis(self):
+        from PIL import Image
+
+        bbox = [-71.29, -32.54, -71.289, -32.539]
+        satellite = Dataset.objects.create(
+            name='Portable Sentinel', kind='SATELLITE', source='Test fixture',
+            bbox=bbox, metadata={'satellite_products_version': 4},
+        )
+        path = Path(self.directory.name, 'datasets', str(satellite.pk), 'NDVI.png')
+        path.parent.mkdir(parents=True)
+        image = Image.new('RGBA', (2, 2))
+        image.putdata([(44, 175, 78, 255), (77, 156, 76, 255), (99, 143, 75, 255), (0, 0, 0, 0)])
+        image.save(path)
+        url = '/api/v1/territorial/fire-context/'
+        with (
+            patch.dict('sys.modules', {'numpy': None, 'shapely': None}),
+            patch('apps.territorial.extent.territory_bbox', return_value=bbox),
+        ):
+            manual = self.client.get(url, {'dem': self.row.pk})
+            draft = self.client.get(url, {'dem': self.row.pk, 'satellite': satellite.pk})
+            path.unlink()
+            missing = self.client.get(url, {'dem': self.row.pk, 'satellite': satellite.pk})
+        self.assertEqual(manual.status_code, 200)
+        self.assertEqual(manual.data['classes'], [0, 0, 0, 0])
+        self.assertEqual(draft.status_code, 200)
+        self.assertEqual(draft.data['classes'], [3, 2, 4, 0])
+        self.assertIn('estimado', draft.data['classification_method'])
+        self.assertEqual(missing.status_code, 400)
+
     def test_import_does_not_replace_existing_or_activate(self):
         original = Path(self.directory.name, self.row.artifact).read_bytes()
         imported = import_bundle(io.BytesIO(self.bundle()))

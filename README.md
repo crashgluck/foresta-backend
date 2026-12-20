@@ -148,6 +148,21 @@ pon la ruta del repositorio en `sys.path`, configura `DJANGO_ENV=production` e
 importa `application` desde `config.wsgi`.
 [Configuración oficial de PythonAnywhere](https://help.pythonanywhere.com/pages/DeployExistingDjangoProject/).
 
+Si usas MySQL de PythonAnywhere, copia el servidor y las credenciales de la
+pestaña **Databases** al `.env` de `foresta-backend`. Usa el nombre completo de
+la base, incluido el prefijo `usuario$`. El `localhost` de `.env.example`
+requiere un MySQL en el mismo servidor y produce un error de socket en
+PythonAnywhere. Las variables exportadas en la consola tienen prioridad sobre
+`.env`. [Configuración de MySQL en PythonAnywhere](https://help.pythonanywhere.com/pages/UsingMySQL).
+
+Antes de aplicar migraciones, verifica la conexión y el plan con el entorno
+Python 3.10 activo.
+
+```bash
+python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print('Conexión verificada')"
+python manage.py migrate --plan
+```
+
 Copiar variables de entorno para desarrollo local (SQLite):
 
 ```bash

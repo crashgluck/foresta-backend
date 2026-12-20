@@ -1,0 +1,79 @@
+Creating test database for alias 'default'...
+
+2026-12-16 00:13:31,697 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+2026-12-16 00:13:31,707 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+2026-12-16 00:13:31,715 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+.2026-12-16 00:13:31,720 [WARNING] django.request: Bad Request: /api/v1/geo/assets/electrical-impact/
+2026-12-16 00:13:31,726 [WARNING] django.request: Bad Request: /api/v1/geo/assets/electrical-impact/
+2026-12-16 00:13:31,729 [WARNING] django.request: Bad Request: /api/v1/geo/assets/electrical-impact/
+.2026-12-16 00:13:31,752 [WARNING] django.request: Forbidden: /api/v1/geo/assets/1/
+2026-12-16 00:13:31,765 [WARNING] django.request: Unauthorized: /api/v1/geo/assets/electrical-impact/
+.2026-12-16 00:13:31,776 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+.2026-12-16 00:13:31,789 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+2026-12-16 00:13:31,803 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+.2026-12-16 00:13:31,816 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+..........2026-12-16 00:13:32,603 [WARNING] django.request: Forbidden: /api/v1/geo/assets/
+.2026-12-16 00:13:32,619 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+.2026-12-16 00:13:32,638 [WARNING] django.request: Bad Request: /api/v1/geo/assets/
+.....2026-12-16 00:13:32,820 [WARNING] django.request: Bad Request: /api/v1/territorial/admin/download/
+.......2026-12-16 00:13:34,368 [WARNING] django.request: Bad Request: /api/v1/territorial/admin/datasets/644a8e37-0968-4d2a-93a5-c4f6cbb5b029/
+...2026-12-16 00:13:34,472 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/
+2026-12-16 00:13:34,475 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/import/
+2026-12-16 00:13:34,480 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/datasets/f7d8e3bb-e77f-4a31-8f82-9bd445c53b9f/
+2026-12-16 00:13:34,483 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/
+2026-12-16 00:13:34,485 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/import/
+2026-12-16 00:13:34,490 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/datasets/f7d8e3bb-e77f-4a31-8f82-9bd445c53b9f/
+...2026-12-16 00:13:34,624 [WARNING] django.request: Not Found: /api/v1/territorial/terrain/72e4994c-f91e-46a1-b52e-0b73a5a70da5/9/0/0/
+.2026-12-16 00:13:34,655 [WARNING] django.request: Bad Request: /api/v1/territorial/uploads/
+2026-12-16 00:13:34,660 [WARNING] django.request: Bad Request: /api/v1/territorial/uploads/
+.2026-12-16 00:13:34,898 [WARNING] django.request: Unauthorized: /api/v1/territorial/fire-context/
+2026-12-16 00:13:34,904 [WARNING] django.request: Forbidden: /api/v1/territorial/fire-context/
+..2026-12-16 00:13:34,983 [WARNING] django.request: Unauthorized: /api/v1/territorial/vectors/8819b549-b2fe-4c7c-9909-f0c53f1e8242/
+.2026-12-16 00:13:35,010 [WARNING] django.request: Not Found: /api/v1/territorial/jobs/4fa89324-b107-478a-a267-b6f034d0156f/
+...2026-12-16 00:13:35,072 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-16 00:13:35,077 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-16 00:13:35,083 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-16 00:13:35,084 [WARNING] django.request: Bad Request: /api/v1/territorial/weather/
+2026-12-16 00:13:35,087 [WARNING] django.request: Bad Request: /api/v1/territorial/satellite/
+....2026-12-16 00:13:35,355 [WARNING] django.request: Forbidden: /api/v1/territorial/jobs/
+....2026-12-16 00:13:36,758 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-16 00:13:36,762 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+..2026-12-16 00:13:36,918 [WARNING] django.request: Forbidden: /api/v1/territorial/scenarios/6bc98560-df71-4f9e-8516-d2d37b68ae14/
+.2026-12-16 00:13:36,928 [WARNING] django.request: Unauthorized: /api/v1/territorial/manifest/
+2026-12-16 00:13:36,929 [WARNING] django.request: Unauthorized: /api/v1/territorial/layers/parcels/
+2026-12-16 00:13:36,931 [WARNING] django.request: Unauthorized: /api/v1/territorial/weather/
+2026-12-16 00:13:36,932 [WARNING] django.request: Unauthorized: /api/v1/territorial/preferences/
+2026-12-16 00:13:36,934 [WARNING] django.request: Unauthorized: /api/v1/territorial/jobs/
+2026-12-16 00:13:36,935 [WARNING] django.request: Unauthorized: /api/v1/territorial/scenarios/
+.2026-12-16 00:13:36,949 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-16 00:13:36,955 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+.....2026-12-16 00:13:37,092 [ERROR] django.request: Service Unavailable: /api/v1/territorial/weather/
+..................2026-12-16 00:13:37,118 [ERROR] apps.territorial.management.commands.process_territorial_jobs: Territorial worker failed for job 600bd6c8-dd39-4d4e-bcb0-00e51b2e0dd1
+Traceback (most recent call last):
+  File "C:\Users\cristobal\Programacion\comunidad\foresta-backend\apps\territorial\management\commands\process_territorial_jobs.py", line 58, in process
+    result = execute(row)
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1175, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1179, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1238, in _execute_mock_call
+    raise result
+django.db.utils.OperationalError: (4031, 'idle timeout')
+.................
+----------------------------------------------------------------------
+Ran 95 tests in 5.881s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 95 test(s).
+System check identified no issues (0 silenced).
+No hay trabajos PENDING para ejecutar.
+0a16be55-e72b-460a-96fd-85918ace04d7 COMPLETED 
+1 pol�gonos de agua importados � 3f39be3b-ff93-42c8-90a4-47ca0a963a92
+600bd6c8-dd39-4d4e-bcb0-00e51b2e0dd1 FAILED Error de procesamiento. Revisa el registro del worker.
+e88b841a-6fcc-4aaa-a369-2df81abd9b03 COMPLETED 
+Recuperados: 1
+No hay trabajos PENDING para ejecutar.

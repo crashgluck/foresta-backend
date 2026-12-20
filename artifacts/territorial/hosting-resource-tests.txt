@@ -1,0 +1,64 @@
+Creating test database for alias 'default'...
+
+...2026-12-15 23:43:46,424 [WARNING] django.request: Bad Request: /api/v1/territorial/admin/download/
+.......2026-12-15 23:43:46,796 [WARNING] django.request: Bad Request: /api/v1/territorial/admin/datasets/53f7a04c-639e-4a09-a03a-b34259aeb99e/
+...2026-12-15 23:43:46,847 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/
+2026-12-15 23:43:46,849 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/import/
+2026-12-15 23:43:46,850 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/datasets/2f71986d-fcdc-4c63-9b9a-964dcc814640/
+2026-12-15 23:43:46,851 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/
+2026-12-15 23:43:46,852 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/import/
+2026-12-15 23:43:46,853 [WARNING] django.request: Forbidden: /api/v1/territorial/admin/datasets/2f71986d-fcdc-4c63-9b9a-964dcc814640/
+...2026-12-15 23:43:46,913 [WARNING] django.request: Not Found: /api/v1/territorial/terrain/9ed2bca5-a201-4c01-9930-5c40c934dbfc/9/0/0/
+.2026-12-15 23:43:46,927 [WARNING] django.request: Bad Request: /api/v1/territorial/uploads/
+2026-12-15 23:43:46,929 [WARNING] django.request: Bad Request: /api/v1/territorial/uploads/
+.2026-12-15 23:43:46,972 [WARNING] django.request: Unauthorized: /api/v1/territorial/fire-context/
+2026-12-15 23:43:46,974 [WARNING] django.request: Forbidden: /api/v1/territorial/fire-context/
+..2026-12-15 23:43:47,004 [WARNING] django.request: Unauthorized: /api/v1/territorial/vectors/dbe12907-fd5c-4e9d-88bb-00d2fbf279ff/
+.2026-12-15 23:43:47,023 [WARNING] django.request: Not Found: /api/v1/territorial/jobs/a88a65e3-3041-4ebf-8f81-c4ff5d31ae00/
+...2026-12-15 23:43:47,047 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-15 23:43:47,049 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-15 23:43:47,051 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-15 23:43:47,051 [WARNING] django.request: Bad Request: /api/v1/territorial/weather/
+2026-12-15 23:43:47,052 [WARNING] django.request: Bad Request: /api/v1/territorial/satellite/
+....2026-12-15 23:43:47,248 [WARNING] django.request: Forbidden: /api/v1/territorial/jobs/
+....2026-12-15 23:43:47,679 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-15 23:43:47,681 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+..2026-12-15 23:43:47,735 [WARNING] django.request: Forbidden: /api/v1/territorial/scenarios/b33d7dd0-e4e0-4943-95e7-8a85e66f26bd/
+.2026-12-15 23:43:47,740 [WARNING] django.request: Unauthorized: /api/v1/territorial/manifest/
+2026-12-15 23:43:47,741 [WARNING] django.request: Unauthorized: /api/v1/territorial/layers/parcels/
+2026-12-15 23:43:47,742 [WARNING] django.request: Unauthorized: /api/v1/territorial/weather/
+2026-12-15 23:43:47,742 [WARNING] django.request: Unauthorized: /api/v1/territorial/preferences/
+2026-12-15 23:43:47,743 [WARNING] django.request: Unauthorized: /api/v1/territorial/jobs/
+2026-12-15 23:43:47,743 [WARNING] django.request: Unauthorized: /api/v1/territorial/scenarios/
+.2026-12-15 23:43:47,749 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+2026-12-15 23:43:47,751 [WARNING] django.request: Bad Request: /api/v1/territorial/jobs/
+.....2026-12-15 23:43:47,823 [ERROR] django.request: Service Unavailable: /api/v1/territorial/weather/
+......2026-12-15 23:43:47,834 [ERROR] apps.territorial.management.commands.process_territorial_jobs: Territorial worker failed for job 5ef1b3ee-f642-4234-b75e-54f0faaf0669
+Traceback (most recent call last):
+  File "C:\Users\cristobal\Programacion\comunidad\foresta-backend\apps\territorial\management\commands\process_territorial_jobs.py", line 58, in process
+    result = execute(row)
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1175, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1179, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\cristobal\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1238, in _execute_mock_call
+    raise result
+django.db.utils.OperationalError: (4031, 'idle timeout')
+.................
+----------------------------------------------------------------------
+Ran 64 tests in 1.658s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 64 test(s).
+System check identified no issues (0 silenced).
+No hay trabajos PENDING para ejecutar.
+bf545487-d418-4e7d-a573-a154d121e275 COMPLETED 
+1 pol�gonos de agua importados � 0d536759-5e29-4624-8674-062b38430cb1
+5ef1b3ee-f642-4234-b75e-54f0faaf0669 FAILED Error de procesamiento. Revisa el registro del worker.
+5357b15d-c2a9-438d-95b8-7872e4e5e136 COMPLETED 
+Recuperados: 1
+No hay trabajos PENDING para ejecutar.

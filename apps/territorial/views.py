@@ -178,8 +178,12 @@ class FireContextView(APIView):
         try:
             from .fire_context import build_context
             return Response(build_context(dem, satellite))
-        except (ValueError, FileNotFoundError, KeyError) as exc:
-            raise serializers.ValidationError('No se pudo preparar terreno/vegetación: ' + (str(exc) if isinstance(exc, ValueError) else 'falta un artefacto válido.'))
+        except ValueError as exc:
+            raise serializers.ValidationError(f'No se pudo preparar terreno/vegetación: {exc}') from exc
+        except (OSError, KeyError) as exc:
+            raise serializers.ValidationError(
+                'Falta un archivo de terreno, agua o NDVI válido. Revisa los datos territoriales importados.'
+            ) from exc
 
 
 class SatelliteImageView(APIView):
@@ -240,7 +244,8 @@ class JobViewSet(viewsets.GenericViewSet):
             if previous.parameters == p['parameters']:
                 if previous.status == 'COMPLETED' and previous.kind == 'HYDROLOGY':
                     from .water import water_signature
-                    if (previous.result.get('hydrology_products_version', 1) < 6
+                    if (not artifact_path(f'jobs/{previous.pk}/result.json.gz').is_file()
+                            or previous.result.get('hydrology_products_version', 1) < 6
                             or previous.result.get('water_signature') != water_signature()):
                         continue
                 return Response(self.get_serializer(previous).data)

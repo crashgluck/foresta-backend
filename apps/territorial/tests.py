@@ -363,6 +363,7 @@ class TerritorialAPITests(TestCase):
         self.assertFalse(water_features()[0]['properties']['verified_in_field'])
 
     def test_water_catalogue_change_invalidates_completed_hydrology(self):
+        from .processing import save_json
         from .water import water_signature
         from .serializers import HydrologyParameters
         self.auth()
@@ -371,6 +372,7 @@ class TerritorialAPITests(TestCase):
         job = AnalysisJob.objects.create(created_by=self.operator, kind='HYDROLOGY', dataset=self.dem,
             status='COMPLETED', parameters=parameters.validated_data,
             result={'hydrology_products_version': 6, 'water_signature': water_signature()})
+        save_json(f'jobs/{job.pk}/result.json.gz', {'layers': {}})
         body = {'kind':'HYDROLOGY', 'dataset':str(self.dem.pk), 'parameters':{}}
         self.assertEqual(self.client.post('/api/v1/territorial/jobs/', body, format='json').data['id'], str(job.pk))
         Dataset.objects.create(name='TEST WATER', kind='VECTOR', source='TEST ONLY',
@@ -378,6 +380,24 @@ class TerritorialAPITests(TestCase):
         response = self.client.post('/api/v1/territorial/jobs/', body, format='json')
         self.assertEqual(response.status_code, 202)
         self.assertNotEqual(response.data['id'], str(job.pk))
+
+    def test_missing_hydrology_artifact_queues_a_new_job(self):
+        from .serializers import HydrologyParameters
+        from .water import water_signature
+
+        self.auth()
+        parameters = HydrologyParameters(data={})
+        parameters.is_valid(raise_exception=True)
+        previous = AnalysisJob.objects.create(
+            created_by=self.operator, kind='HYDROLOGY', dataset=self.dem,
+            status='COMPLETED', parameters=parameters.validated_data,
+            result={'hydrology_products_version': 6, 'water_signature': water_signature()},
+        )
+        body = {'kind': 'HYDROLOGY', 'dataset': str(self.dem.pk), 'parameters': {}}
+        response = self.client.post('/api/v1/territorial/jobs/', body, format='json')
+        self.assertEqual(response.status_code, 202)
+        self.assertNotEqual(response.data['id'], str(previous.pk))
+        self.assertEqual(response.data['status'], 'PENDING')
 
     def test_provider_persistence_and_stale_with_timestamp(self):
         value = cached('unit', {'x': 1}, lambda: {'hourly': [1, 2]}, 10)
