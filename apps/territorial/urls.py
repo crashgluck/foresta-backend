@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 from .views import (ManifestView, LayerView, PreferenceView, WeatherView, SatelliteView,
     TerrainTileView, ProfileView, JobViewSet, ScenarioViewSet, SatelliteImageView, VectorDatasetView, FireContextView)
 from .imports import UploadView
+from .vector_views import VectorLayerView, VectorLayerCreateView, VectorFeatureCreateView, VectorFeatureView
 from .administration import TerritorialAdminView, TerritorialAdminAction, DatasetAdminAction
 
 router = DefaultRouter()
@@ -21,7 +22,10 @@ urlpatterns = [
     path('profile/', ProfileView.as_view()),
     path('fire-context/', FireContextView.as_view()),
     path('uploads/', UploadView.as_view()),
-    path('vectors/<uuid:dataset_id>/', VectorDatasetView.as_view()),
+    path('vectors/', VectorLayerCreateView.as_view()),
+    path('vectors/<uuid:dataset_id>/', VectorLayerView.as_view()),
+    path('vectors/<uuid:dataset_id>/features/', VectorFeatureCreateView.as_view()),
+    path('vectors/<uuid:dataset_id>/features/<str:feature_id>/', VectorFeatureView.as_view()),
     path('imagery/<uuid:dataset_id>/<str:product>/', SatelliteImageView.as_view()),
     path('', include(router.urls)),
 ]

@@ -2,6 +2,10 @@ import os
 import io
 import shutil
 import tempfile
+import re
+from datetime import date
+from zipfile import ZipFile
+from unittest.mock import patch
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -14,12 +18,114 @@ from rest_framework.test import APITestCase
 from apps.accounts.models import User, UserRole
 from apps.core.normalizers import normalize_parcel_code
 from apps.data_imports.models import ImportJob, ImportRowAction, ImportRowResult, ImportStatus
-from apps.data_imports.services.excel_importer import ExcelMasterImporter
+from apps.data_imports.services.excel_importer import Counter, ExcelMasterImporter
 from apps.parcels.models import Parcel
 from apps.people.models import OwnershipType, ParcelOwnership, Person
 
 
 class ImportAndNormalizerTests(TestCase):
+    def test_reactivating_primary_owner_preserves_single_active_owner(self):
+        parcel = Parcel.objects.create(codigo_parcela='B-01')
+        previous = Person.objects.create(nombre_completo='ANTERIOR')
+        current = Person.objects.create(nombre_completo='ACTUAL')
+        dormant = ParcelOwnership.objects.create(parcela=parcel, persona=previous,
+            tipo=OwnershipType.PRINCIPAL, is_active=False, fecha_fin=date(2025, 1, 1))
+        active = ParcelOwnership.objects.create(parcela=parcel, persona=current,
+            tipo=OwnershipType.PRINCIPAL, is_active=True)
+        importer = ExcelMasterImporter(file_path='unused.xlsx', dry_run=True)
+        preview = Counter()
+        importer._upsert_ownership(parcel, previous, OwnershipType.PRINCIPAL, preview)
+        dormant.refresh_from_db()
+        active.refresh_from_db()
+        self.assertFalse(dormant.is_active)
+        self.assertTrue(active.is_active)
+        self.assertEqual(preview.updated, 2)
+        importer.dry_run = False
+        importer._upsert_ownership(parcel, previous, OwnershipType.PRINCIPAL, Counter())
+        dormant.refresh_from_db()
+        active.refresh_from_db()
+        self.assertTrue(dormant.is_active)
+        self.assertIsNone(dormant.fecha_fin)
+        self.assertFalse(active.is_active)
+        self.assertIsNotNone(active.fecha_fin)
+        repeated = Counter()
+        importer._upsert_ownership(parcel, previous, OwnershipType.PRINCIPAL, repeated)
+        self.assertEqual(repeated.skipped, 1)
+        self.assertEqual(ParcelOwnership.objects.filter(parcela=parcel, tipo=OwnershipType.PRINCIPAL, is_active=True).count(), 1)
+        self.assertEqual(ParcelOwnership.objects.filter(parcela=parcel).count(), 2)
+
+    def test_failed_owner_reactivation_rolls_back_previous_owner(self):
+        parcel = Parcel.objects.create(codigo_parcela='B-01')
+        previous = Person.objects.create(nombre_completo='ANTERIOR')
+        current = Person.objects.create(nombre_completo='ACTUAL')
+        dormant = ParcelOwnership.objects.create(parcela=parcel, persona=previous,
+            tipo=OwnershipType.PRINCIPAL, is_active=False)
+        active = ParcelOwnership.objects.create(parcela=parcel, persona=current,
+            tipo=OwnershipType.PRINCIPAL, is_active=True)
+        save = ParcelOwnership.save
+        def fail_reactivation(instance, *args, **kwargs):
+            if instance.pk == dormant.pk:
+                raise OSError('Simulated write failure')
+            return save(instance, *args, **kwargs)
+        importer = ExcelMasterImporter(file_path='unused.xlsx', dry_run=False)
+        with patch.object(ParcelOwnership, 'save', fail_reactivation):
+            with self.assertRaises(OSError):
+                importer._upsert_ownership(parcel, previous, OwnershipType.PRINCIPAL, Counter())
+        active.refresh_from_db()
+        dormant.refresh_from_db()
+        self.assertTrue(active.is_active)
+        self.assertIsNone(active.fecha_fin)
+        self.assertFalse(dormant.is_active)
+
+    def test_streaming_import_never_reopens_xml_for_individual_cells(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, 'streaming.xlsx')
+            workbook = Workbook()
+            sheet = workbook.active
+            sheet.title = 'Datos_Propietarios'
+            sheet.append(['PARCELA', 'NOMBRE COMPLETO', 'RUT', 'DV'])
+            sheet.append(['B-01', 'PERSONA PRUEBA', '12345678', '5'])
+            others = workbook.create_sheet('OTROS DUEÑOS')
+            others.append(['PARCELA', 'RUT', 'DV', 'NOMBRE'])
+            others.append(['B-01', '12345678', '5', 'PERSONA PRUEBA'])
+            workbook.save(path)
+            workbook.close()
+            importer = ExcelMasterImporter(file_path=path, dry_run=True,
+                                           sheets=['Datos_Propietarios', 'OTROS DUEÑOS'])
+            with patch('openpyxl.worksheet._read_only.ReadOnlyWorksheet.cell',
+                       side_effect=AssertionError('Random cell access reparses the XML')):
+                job = importer.run()
+            self.assertEqual(job.status, ImportStatus.SUCCESS)
+            self.assertEqual(job.sheet_results.count(), 2)
+            self.assertGreater(job.total_inserted, 0)
+            self.assertIsNone(importer._current_excel_row)
+            self.assertEqual(Parcel.objects.count(), 0)
+            self.assertEqual(Person.objects.count(), 0)
+
+    def test_workbook_without_sheet_dimensions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            original = os.path.join(directory, 'original.xlsx')
+            path = os.path.join(directory, 'no-dimensions.xlsx')
+            workbook = Workbook()
+            sheet = workbook.active
+            sheet.title = 'Datos_Propietarios'
+            sheet.append(['PARCELA', 'NOMBRE COMPLETO', 'RUT'])
+            sheet.append(['B-01', 'PERSONA DE PRUEBA', '12345678'])
+            workbook.save(original)
+            workbook.close()
+            with ZipFile(original) as source, ZipFile(path, 'w') as target:
+                for entry in source.infolist():
+                    data = source.read(entry.filename)
+                    if entry.filename.startswith('xl/worksheets/'):
+                        data = re.sub(rb'<dimension\b[^>]*/>', b'', data)
+                    target.writestr(entry, data)
+            importer = ExcelMasterImporter(file_path=path, dry_run=True, sheets=['Datos_Propietarios'])
+            structure = importer.inspect_structure()
+            self.assertIn('Datos_Propietarios', structure['processable_sheets'])
+            job = importer.run()
+            self.assertGreaterEqual(job.total_inserted, 1)
+            self.assertEqual(Parcel.objects.count(), 0)
+
     def test_normalize_parcel_code_variants(self):
         self.assertEqual(normalize_parcel_code('n19'), 'N-19')
         self.assertEqual(normalize_parcel_code(' N-019 '), 'N-19')

@@ -2,12 +2,12 @@ import hashlib
 import json
 import uuid
 
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.geo_operations.services.geometry import validate_geojson_geometry
 from .models import AnalysisJob, Dataset
 from .processing import save_json
 from .serializers import JobSerializer, FiniteFloat
@@ -18,6 +18,7 @@ from .views import TerritorialPermission, JobThrottle
 class UploadMetadata(serializers.Serializer):
     name = serializers.CharField(max_length=180)
     kind = serializers.ChoiceField(choices=['DEM', 'DSM', 'VECTOR'])
+    map_type = serializers.ChoiceField(choices=['other', 'buildings', 'forest', 'scrub', 'grass', 'trees', 'water', 'roads'], required=False)
     vertical_datum = serializers.CharField(max_length=100, required=False, default='Sin especificar')
     resolution_m = FiniteFloat(min_value=.05, max_value=250, default=30)
     units = serializers.ChoiceField(choices=['m'], default='m')
@@ -45,41 +46,22 @@ class UploadView(APIView):
                 data = json.loads(raw)
             except (ValueError, UnicodeError):
                 raise serializers.ValidationError('Archivo GeoJSON inválido.') from None
-            if not isinstance(data, dict) or data.get('type') != 'FeatureCollection' or not isinstance(data.get('features'), list):
-                raise serializers.ValidationError('Se requiere un FeatureCollection GeoJSON WGS84.')
-            if data.get('crs') or len(data['features']) > 5000:
-                raise serializers.ValidationError('GeoJSON RFC 7946 WGS84, sin CRS alternativo; máximo 5000 entidades.')
-            clean = []
-            bbox = [180., 90., -180., -90.]
-            vertices = 0
-            for item in data['features']:
-                if not isinstance(item, dict) or item.get('type') != 'Feature':
-                    raise serializers.ValidationError('Entidad GeoJSON inválida.')
-                try:
-                    summary = validate_geojson_geometry(item.get('geometry'))
-                except Exception:
-                    raise serializers.ValidationError('Geometría inválida. Admite Point, LineString y Polygon en WGS84.') from None
-                vertices += summary.vertex_count
-                if vertices > 50000:
-                    raise serializers.ValidationError('Máximo 50.000 vértices por archivo.')
-                box = summary.bbox
-                bbox = [min(bbox[0], box[0]), min(bbox[1], box[1]), max(bbox[2], box[2]), max(bbox[3], box[3])]
-                # Discard untrusted HTML/styles and arbitrary property graphs.
-                props = item.get('properties') or {}
-                if not isinstance(props, dict):
-                    raise serializers.ValidationError('Propiedades inválidas.')
-                clean.append({'type': 'Feature', 'geometry': item['geometry'],
-                    'properties': {'name': str(props.get('name', props.get('title', 'Entidad importada')))[:180]}})
-            if not clean:
-                raise serializers.ValidationError('El archivo no contiene entidades.')
+            from .vector_data import clean_collection
+            collection, bbox, vertices = clean_collection(data)
+            clean = collection['features']
             digest = hashlib.sha256(raw).hexdigest()
-            row = Dataset.objects.filter(checksum=digest, active=True).first()
-            if not row:
-                row = Dataset.objects.create(name=p['name'], kind='VECTOR', source='Archivo importado por usuario',
-                    bbox=bbox, acquired_at=p['acquired_at'], checksum=digest,
-                    metadata={'features': len(clean), 'vertices': vertices, 'uploaded_by': request.user.pk})
-                row.artifact = save_json(f'datasets/{row.pk}/vector.json.gz', {'type': 'FeatureCollection', 'features': clean})
-                row.save(update_fields=['artifact'])
+            with transaction.atomic():
+                row = Dataset.objects.filter(kind='VECTOR', checksum=digest, active=True).first()
+                if row is None:
+                    row = Dataset(name=p['name'], kind='VECTOR', source='Archivo importado por usuario',
+                        bbox=bbox, acquired_at=p['acquired_at'], checksum=digest,
+                        metadata={'features': len(clean), 'vertices': vertices, 'uploaded_by': request.user.pk, **({'map_type': p['map_type']} if p.get('map_type') else {})})
+                if not row.artifact or not artifact_path(row.artifact).is_file():
+                    row.artifact = save_json(f'datasets/{row.pk}/vector.json.gz', {'type': 'FeatureCollection', 'features': clean})
+                    if row._state.adding:
+                        row.save(force_insert=True)
+                    else:
+                        row.save(update_fields=['artifact'])
             return Response({'dataset_id': str(row.pk), 'status': 'COMPLETED'}, status=201)
         header = upload.read(4)
         from .administration import processing_enabled

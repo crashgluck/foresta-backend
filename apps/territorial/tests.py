@@ -440,6 +440,8 @@ class TerritorialAPITests(TestCase):
             with self.assertRaises(ProviderUnavailable): weather(-32.5666, -71.2759)
 
     def test_geojson_upload_validated_and_served_privately(self):
+        from .terrain import artifact_path
+
         self.auth()
         value = {'type': 'FeatureCollection', 'features': [{'type': 'Feature',
             'geometry': {'type': 'Point', 'coordinates': [-71.29, -32.54]},
@@ -449,6 +451,16 @@ class TerritorialAPITests(TestCase):
         self.assertEqual(response.status_code, 201)
         data = self.client.get(f'/api/v1/territorial/vectors/{response.data["dataset_id"]}/').json()
         self.assertEqual(data['features'][0]['properties'], {'name': 'TEST ONLY'})
+        dataset_id = response.data['dataset_id']
+        row = Dataset.objects.get(pk=dataset_id)
+        artifact_path(row.artifact).unlink()
+        vector_url = f'/api/v1/territorial/vectors/{dataset_id}/'
+        self.assertEqual(self.client.get(vector_url).status_code, 404)
+        file = SimpleUploadedFile('test.geojson', json.dumps(value).encode(), content_type='application/geo+json')
+        retried = self.client.post('/api/v1/territorial/uploads/', {'name': 'TEST ONLY', 'kind': 'VECTOR', 'file': file}, format='multipart')
+        self.assertEqual(retried.status_code, 201)
+        self.assertEqual(retried.data['dataset_id'], dataset_id)
+        self.assertEqual(self.client.get(vector_url).json(), data)
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(f'/api/v1/territorial/vectors/{response.data["dataset_id"]}/').status_code, 401)
 

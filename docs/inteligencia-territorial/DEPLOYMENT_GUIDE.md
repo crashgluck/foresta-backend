@@ -48,6 +48,7 @@ GeoTIFF local:
 .\.venv310\Scripts\python.exe manage.py import_territorial_dem --file C:\datos\dem.tif --name "Levantamiento real" --vertical-datum "Datum del levantamiento" --resolution 1 --bbox -71.30 -32.55 -71.29 -32.54
 ```
 
+
 El nombre de la opción de datum no hace una transformación vertical; debe describir el origen. Sin CRS o con NoData/unidades no admisibles se rechaza. Máximo dos millones de celdas de importación y un millón de análisis. La resolución de análisis no se fuerza por debajo de la resolución declarada. Comprobar precisión del levantamiento de origen antes de utilizarlo.
 
 Para OpenTopography: configurar clave válida y `--provider opentopography --demtype COP30` (otras opciones en `--help`). Requiere revisión de términos/cuotas de esa cuenta. Esta vía no se declara validada sin credenciales.

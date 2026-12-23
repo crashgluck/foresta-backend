@@ -190,6 +190,21 @@ Importante: el rollback logico es util para registros creados en la ventana del 
 
 ## Consideraciones del importador
 
+La lectura reutiliza una fila del Excel a la vez. Esto evita que las consultas
+individuales de celdas vuelvan a recorrer el XML de una hoja en modo `read_only`,
+sin cargar el libro completo en memoria. Se informa el inicio y final de cada
+hoja, y la fila de Excel cada 100 filas durante el procesamiento. El conteo de
+estructura no emite esos avances. Los mensajes no incluyen valores personales.
+
+Un preview también escribe auditoría (`ImportJob`, resultados y observaciones).
+Por eso puede fallar con `database is locked` aunque no aplique cambios de negocio.
+No ejecutar importaciones simultáneas ni mantener otros procesos escribiendo la
+misma SQLite durante la carga. WAL ya puede estar activado y aun así existir
+conflictos entre escritores; no borrar archivos `-wal` o `-shm` para desbloquearla.
+Un proceso abierto antes de actualizar el importador sigue usando el código
+anterior hasta que termine. La optimización de lectura no garantiza eliminar
+bloqueos causados por otros procesos.
+
 El importador actual trabaja como **upsert/append seguro**:
 
 - Crea parcelas/personas/registros nuevos.

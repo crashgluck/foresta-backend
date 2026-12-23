@@ -162,6 +162,7 @@ class ExcelMasterImporter:
         self._operations_since_cancel_check = 0
         self._seen_keys: dict[str, dict[str, int]] = {}
         self._row_action_counts: dict[str, int] = {}
+        self._current_excel_row = None
 
     def _parser_map(self):
         return {
@@ -223,7 +224,7 @@ class ExcelMasterImporter:
                         'missing_keywords': missing,
                         'header_row': header_row or None,
                         'row_count': self._count_data_rows(ws, (header_row or 1) + 1, max_col=max(headers.values()) if headers else ws.max_column),
-                        'excel_reported_row_count': max(ws.max_row - (header_row or 1), 0),
+                        'excel_reported_row_count': max(ws.max_row - (header_row or 1), 0) if ws.max_row is not None else None,
                         'columns': list(headers.keys()),
                     }
                 )
@@ -340,6 +341,7 @@ class ExcelMasterImporter:
             sheet_result = ImportSheetResult.objects.create(import_job=job, sheet_name=sheet_name, status=ImportStatus.RUNNING)
             counter = Counter()
             ws = workbook[sheet_name]
+            logger.info('Procesando hoja %s (dry_run=%s)', sheet_name, self.dry_run)
 
             try:
                 parser(ws, job, sheet_result, counter)
@@ -383,6 +385,8 @@ class ExcelMasterImporter:
                 f'skipped={counter.skipped}, errors={counter.errors}, warnings={counter.warnings}'
             )
             sheet_result.save()
+            logger.info('Hoja %s finalizada: status=%s rows=%s errors=%s warnings=%s',
+                        sheet_name, sheet_result.status, counter.rows_read, counter.errors, counter.warnings)
             if cancelled:
                 break
 
@@ -627,8 +631,9 @@ class ExcelMasterImporter:
 
     def _find_header(self, ws, required_keywords: list[str], max_rows: int = 20) -> tuple[int, dict[str, int]]:
         required_aliases = [self._aliases_for(keyword, ws.title) for keyword in required_keywords]
-        for row_idx in range(1, max_rows + 1):
-            values = [ws.cell(row=row_idx, column=col).value for col in range(1, ws.max_column + 1)]
+        # Read-only worksheets may omit dimensions in their XML. Streaming rows
+        # works without max_column and avoids reopening the sheet for every cell.
+        for row_idx, values in enumerate(ws.iter_rows(min_row=1, max_row=max_rows, values_only=True), start=1):
             header_map = {}
             for idx, val in enumerate(values, start=1):
                 norm = self._norm_header(val)
@@ -638,31 +643,45 @@ class ExcelMasterImporter:
                 return row_idx, header_map
         return 0, {}
 
-    def _iter_data_row_numbers(self, ws, start_row: int, max_col: int | None = None):
+    def _iter_data_row_numbers(self, ws, start_row: int, max_col: int | None = None, *, progress: bool = True):
         blank_streak = 0
         effective_max_col = max_col or ws.max_column
-        for row_number, values in enumerate(
-            ws.iter_rows(min_row=start_row, max_col=effective_max_col, values_only=True),
-            start=start_row,
-        ):
-            if any(value not in (None, '') for value in values):
-                blank_streak = 0
-                yield row_number
-                continue
+        try:
+            for row_number, values in enumerate(
+                ws.iter_rows(min_row=start_row, max_col=effective_max_col, values_only=True),
+                start=start_row,
+            ):
+                if any(value not in (None, '') for value in values):
+                    blank_streak = 0
+                    # Reuse the streamed row. ReadOnlyWorksheet.cell() reparses
+                    # XML from the beginning, making per-cell lookups quadratic.
+                    self._current_excel_row = (ws, row_number, values)
+                    if progress and (row_number == start_row or (row_number - start_row) % 100 == 0):
+                        logger.info('Leyendo hoja %s: fila Excel %s', ws.title, row_number)
+                    yield row_number
+                    continue
 
-            blank_streak += 1
-            if blank_streak >= self.empty_row_break_limit:
-                break
+                blank_streak += 1
+                if blank_streak >= self.empty_row_break_limit:
+                    break
+        finally:
+            self._current_excel_row = None
+
+    def _cell_value(self, ws, row: int, column: int):
+        current = self._current_excel_row
+        if current is not None and current[0] is ws and current[1] == row and 1 <= column <= len(current[2]):
+            return current[2][column - 1]
+        return ws.cell(row=row, column=column).value
 
     def _count_data_rows(self, ws, start_row: int, max_col: int | None = None) -> int:
-        return sum(1 for _ in self._iter_data_row_numbers(ws, start_row, max_col=max_col))
+        return sum(1 for _ in self._iter_data_row_numbers(ws, start_row, max_col=max_col, progress=False))
 
     def _cell(self, ws, row: int, col_map: dict[str, int], *aliases: str):
         for alias in aliases:
             lookup_aliases = self._aliases_for(alias, ws.title)
             for key, idx in col_map.items():
                 if self._header_matches(key, lookup_aliases):
-                    return ws.cell(row=row, column=idx).value
+                    return self._cell_value(ws, row, idx)
         return None
 
     def _to_int(
@@ -940,6 +959,7 @@ class ExcelMasterImporter:
                     self._row_result(job, sheet_result, row_number, ImportRowAction.ERROR, 'Fila rechazada: no se pudo crear la persona.', entity='Persona', identifier=rut_norm or email_norm or nombre, issue_codes=['person_validation_failed'])
                 return None
 
+    @transaction.atomic
     def _upsert_ownership(self, parcel, person, tipo, counter: Counter, job=None, sheet_result=None, row_number=None):
         if not parcel or not person:
             return
@@ -949,18 +969,11 @@ class ExcelMasterImporter:
                 self._row_result(job, sheet_result, row_number, ImportRowAction.CREATED, 'Preview: se crearia la relacion de propietario.', entity='Propiedad', identifier=str(getattr(parcel, 'codigo_parcela', '')))
             return
         lookup = {'parcela': parcel, 'persona': person, 'tipo': tipo}
-        existing = ParcelOwnership.objects.filter(**lookup, is_deleted=False).first()
-        if existing:
-            if not existing.is_active and not self.dry_run:
-                existing.is_active = True
-                existing.save(update_fields=['is_active', 'updated_at'])
-                counter.updated += 1
-                if job and sheet_result:
-                    self._row_result(job, sheet_result, row_number, ImportRowAction.UPDATED, 'Relacion de propietario reactivada.', entity='Propiedad', identifier=str(parcel))
-            else:
-                counter.skipped += 1
-                if job and sheet_result:
-                    self._row_result(job, sheet_result, row_number, ImportRowAction.SKIPPED, 'Relacion de propietario ya existia.', entity='Propiedad', identifier=str(parcel))
+        existing = ParcelOwnership.objects.filter(**lookup, is_deleted=False).order_by('-is_active', 'pk').first()
+        if existing and existing.is_active:
+            counter.skipped += 1
+            if job and sheet_result:
+                self._row_result(job, sheet_result, row_number, ImportRowAction.SKIPPED, 'Relacion de propietario ya existia.', entity='Propiedad', identifier=str(parcel))
             return
 
         if tipo == OwnershipType.PRINCIPAL:
@@ -987,30 +1000,45 @@ class ExcelMasterImporter:
                             entity='Propiedad',
                             identifier=str(parcel),
                         )
-                    return
-                active_primary.is_active = False
-                active_primary.fecha_fin = timezone.now().date()
-                active_primary.save(update_fields=['is_active', 'fecha_fin', 'updated_at'])
-                counter.updated += 1
-                if job and sheet_result:
-                    self._row_result(
-                        job,
-                        sheet_result,
-                        row_number,
-                        ImportRowAction.UPDATED,
-                        'Propietario principal anterior desactivado.',
-                        entity='Propiedad',
-                        identifier=str(parcel),
-                    )
+                    if existing is None:
+                        return
+                else:
+                    active_primary.is_active = False
+                    active_primary.fecha_fin = timezone.now().date()
+                    active_primary.save(update_fields=['is_active', 'fecha_fin', 'updated_at'])
+                    counter.updated += 1
+                    if job and sheet_result:
+                        self._row_result(
+                            job,
+                            sheet_result,
+                            row_number,
+                            ImportRowAction.UPDATED,
+                            'Propietario principal anterior desactivado.',
+                            entity='Propiedad',
+                            identifier=str(parcel),
+                        )
+        if existing:
+            # Release the principal-owner constraint before reactivating an old
+            # relationship. Both changes share the same transaction.
+            if not self.dry_run:
+                existing.is_active = True
+                existing.fecha_fin = None
+                existing.save(update_fields=['is_active', 'fecha_fin', 'updated_at'])
+            counter.updated += 1
+            if job and sheet_result:
+                message = 'Preview: se reactivaria la relacion de propietario.' if self.dry_run else 'Relacion de propietario reactivada.'
+                self._row_result(job, sheet_result, row_number, ImportRowAction.UPDATED, message, entity='Propiedad', identifier=str(parcel))
+            return
         if self.dry_run:
             counter.inserted += 1
             if job and sheet_result:
                 self._row_result(job, sheet_result, row_number, ImportRowAction.CREATED, 'Preview: se crearia la relacion de propietario.', entity='Propiedad', identifier=str(parcel))
             return
         try:
-            ParcelOwnership.objects.create(parcela=parcel, persona=person, tipo=tipo, is_active=True)
+            with transaction.atomic():
+                ParcelOwnership.objects.create(parcela=parcel, persona=person, tipo=tipo, is_active=True)
         except IntegrityError:
-            existing_active = ParcelOwnership.objects.filter(parcela=parcel, persona=person, tipo=tipo, is_deleted=False).first()
+            existing_active = ParcelOwnership.objects.filter(parcela=parcel, persona=person, tipo=tipo, is_active=True, is_deleted=False).first()
             if existing_active:
                 counter.skipped += 1
                 if job and sheet_result:
@@ -1064,7 +1092,7 @@ class ExcelMasterImporter:
             parcela = ''
             try:
                 with transaction.atomic():
-                    parcela = ws.cell(row=row, column=1).value
+                    parcela = self._cell_value(ws, row, 1)
                     if not parcela:
                         continue
                     counter.rows_read += 1
@@ -1072,9 +1100,9 @@ class ExcelMasterImporter:
                     parcel = self._upsert_parcel(parcela, counter, job, sheet_result, row)
 
                     for offset in (2, 5, 8, 11, 14, 17):
-                        rut = ws.cell(row=row, column=offset).value
-                        dv = ws.cell(row=row, column=offset + 1).value
-                        nombre = ws.cell(row=row, column=offset + 2).value
+                        rut = self._cell_value(ws, row, offset)
+                        dv = self._cell_value(ws, row, offset + 1)
+                        nombre = self._cell_value(ws, row, offset + 2)
                         if not nombre and not rut:
                             continue
                         person = self._get_or_create_person(
