@@ -194,17 +194,11 @@ Importantes:
 - `JWT_ACCESS_MINUTES`
 - `JWT_REFRESH_DAYS`
 
-Integracion Nodotech IoT:
+Control de portones MQTT directo:
 
-- `NODOTECH_API_BASE_URL`
-- `NODOTECH_EMAIL`
-- `NODOTECH_PASSWORD`
-- `NODOTECH_REQUEST_TIMEOUT`
-- `NODOTECH_DEFAULT_PULSE_MS`
-- `NODOTECH_ACCESS_TOKEN_CACHE_SECONDS`
-- `NODOTECH_REFRESH_TOKEN_CACHE_SECONDS`
+Configuración, firmware y puesta en marcha: [docs/portones-mqtt.md](docs/portones-mqtt.md).
+Las credenciales MQTT permanecen exclusivamente en el backend y el equipo.
 
-Las credenciales Nodotech son de uso exclusivo del backend y no deben exponerse al frontend.
 
 ## 8. Migraciones y servidor
 

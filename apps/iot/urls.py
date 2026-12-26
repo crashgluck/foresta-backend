@@ -1,44 +1,13 @@
 from django.urls import path
+from apps.iot.views import GateDetailView, GateHistoryView, GateListView, GatePulseView, UnsupportedRelayView
 
-from apps.iot.views import (
-    NodotechComponentListView,
-    NodotechRelayOffView,
-    NodotechRelayOnView,
-    NodotechRelayPulseView,
-)
-
-
-urlpatterns = [
-    path('components/', NodotechComponentListView.as_view(), name='iot-components'),
-    path('components', NodotechComponentListView.as_view(), name='iot-components-noslash'),
-    path(
-        'components/<int:component_id>/on/',
-        NodotechRelayOnView.as_view(),
-        name='iot-component-on',
-    ),
-    path(
-        'components/<int:component_id>/on',
-        NodotechRelayOnView.as_view(),
-        name='iot-component-on-noslash',
-    ),
-    path(
-        'components/<int:component_id>/off/',
-        NodotechRelayOffView.as_view(),
-        name='iot-component-off',
-    ),
-    path(
-        'components/<int:component_id>/off',
-        NodotechRelayOffView.as_view(),
-        name='iot-component-off-noslash',
-    ),
-    path(
-        'components/<int:component_id>/pulse/',
-        NodotechRelayPulseView.as_view(),
-        name='iot-component-pulse',
-    ),
-    path(
-        'components/<int:component_id>/pulse',
-        NodotechRelayPulseView.as_view(),
-        name='iot-component-pulse-noslash',
-    ),
-]
+urlpatterns = []
+for suffix in ['/', '']:
+    urlpatterns += [
+        path(f'components{suffix}', GateListView.as_view()),
+        path(f'components/<int:component_id>{suffix}', GateDetailView.as_view()),
+        path(f'components/<int:component_id>/pulse{suffix}', GatePulseView.as_view()),
+        path(f'components/<int:component_id>/commands{suffix}', GateHistoryView.as_view()),
+        path(f'components/<int:component_id>/on{suffix}', UnsupportedRelayView.as_view()),
+        path(f'components/<int:component_id>/off{suffix}', UnsupportedRelayView.as_view()),
+    ]

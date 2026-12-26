@@ -6,6 +6,9 @@ __pycache__/
 *.sqlite3
 *.log
 .env
+.env.real
+firmware/**/config.h
+firmware/**/build/
 media/
 backups/
 reports/

@@ -1,115 +1,58 @@
-from django.conf import settings
-from rest_framework import permissions, status
+from django.shortcuts import get_object_or_404
+from rest_framework import generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import UserRole
-from apps.core.permissions import has_role_at_least
-from apps.iot.services.nodotech import NodotechClient, NodotechClientError
-from apps.iot.serializers import RelayPulseSerializer
+from apps.core.permissions import IsAdminOrSuperAdmin, IsOperatorOrAbove, IsRoleAtLeast
+from apps.iot.models import Gate
+from apps.iot.serializers import GateSerializer, GateCommandSerializer, RelayPulseSerializer
+from apps.iot.services.mqtt import MqttError, pulse_gate
 
 
-def nodotech_error_response(exc: NodotechClientError) -> Response:
-    upstream_status = exc.status_code or status.HTTP_502_BAD_GATEWAY
-    if not getattr(exc, 'upstream', True):
-        response_status = status.HTTP_503_SERVICE_UNAVAILABLE
-    elif upstream_status in {status.HTTP_400_BAD_REQUEST, status.HTTP_404_NOT_FOUND}:
-        response_status = upstream_status
-    elif upstream_status == status.HTTP_504_GATEWAY_TIMEOUT:
-        response_status = status.HTTP_504_GATEWAY_TIMEOUT
-    else:
-        response_status = status.HTTP_502_BAD_GATEWAY
+class GateListView(generics.ListCreateAPIView):
+    queryset = Gate.objects.all()
+    serializer_class = GateSerializer
+    pagination_class = None
 
-    code = (
-        'NODOTECH_CONFIGURATION_ERROR'
-        if not getattr(exc, 'upstream', True)
-        else 'NODOTECH_UPSTREAM_ERROR'
-    )
-    return Response(
-        {
-            'ok': False,
-            'code': code,
-            'detail': exc.message,
-            'details': exc.details,
-        },
-        status=response_status,
-    )
+    def get_permissions(self):
+        return [IsAdminOrSuperAdmin() if self.request.method == 'POST' else IsRoleAtLeast()]
+
+    def list(self, request, *args, **kwargs):
+        return Response({'ok': True, 'components': self.get_serializer(self.get_queryset(), many=True).data})
 
 
-class NodotechComponentListView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get(self, request):
-        if not has_role_at_least(request.user, UserRole.CONSULTA):
-            return Response({'ok': False, 'detail': 'No autorizado'}, status=403)
-
-        try:
-            components = NodotechClient().list_components()
-        except NodotechClientError as exc:
-            return nodotech_error_response(exc)
-
-        return Response({'ok': True, 'components': components})
+class GateDetailView(generics.RetrieveUpdateAPIView):
+    queryset = Gate.objects.all()
+    serializer_class = GateSerializer
+    permission_classes = [IsAdminOrSuperAdmin]
+    lookup_url_kwarg = 'component_id'
 
 
-class NodotechRelayCommandView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
-    action_name = ''
+class GatePulseView(APIView):
+    permission_classes = [IsOperatorOrAbove]
 
-    def post(self, request, component_id: int):
-        if not has_role_at_least(request.user, UserRole.OPERADOR):
-            return Response({'ok': False, 'detail': 'No autorizado'}, status=403)
-
+    def post(self, request, component_id):
+        gate = get_object_or_404(Gate, pk=component_id, enabled=True)
         serializer = RelayPulseSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-
-        payload = self.build_payload(serializer.validated_data)
         try:
-            command = NodotechClient().command_component(component_id, payload)
-        except NodotechClientError as exc:
-            return nodotech_error_response(exc)
-
-        return Response(
-            {
-                'ok': True,
-                'action': self.action_name,
-                'component_id': component_id,
-                'nodotech_response': command,
-            },
-            status=status.HTTP_201_CREATED,
-        )
-
-    def build_payload(self, validated_data):
-        raise NotImplementedError
+            command = pulse_gate(gate, request.user, serializer.validated_data.get('pulse_ms', gate.pulse_ms))
+        except MqttError as exc:
+            return Response({'ok': False, 'code': exc.code, 'detail': exc.detail}, status=exc.status)
+        return Response({'ok': True, 'action': 'pulse', 'component_id': gate.pk,
+                         'detail': command.detail, 'command': GateCommandSerializer(command).data}, status=201)
 
 
-class NodotechRelayOnView(NodotechRelayCommandView):
-    action_name = 'on'
+class GateHistoryView(APIView):
+    permission_classes = [IsRoleAtLeast]
 
-    def build_payload(self, validated_data):
-        return {
-            'command': 'SET_RELAY',
-            'desired_state': 'ON',
-        }
+    def get(self, request, component_id):
+        gate = get_object_or_404(Gate, pk=component_id)
+        return Response(GateCommandSerializer(gate.commands.all()[:20], many=True).data)
 
 
-class NodotechRelayOffView(NodotechRelayCommandView):
-    action_name = 'off'
+class UnsupportedRelayView(APIView):
+    permission_classes = [IsOperatorOrAbove]
 
-    def build_payload(self, validated_data):
-        return {
-            'command': 'SET_RELAY',
-            'desired_state': 'OFF',
-        }
-
-
-class NodotechRelayPulseView(NodotechRelayCommandView):
-    action_name = 'pulse'
-
-    def build_payload(self, validated_data):
-        return {
-            'command': 'PULSE_RELAY',
-            'pulse_ms': validated_data.get(
-                'pulse_ms',
-                getattr(settings, 'NODOTECH_DEFAULT_PULSE_MS', 700),
-            ),
-        }
+    def post(self, request, component_id):
+        return Response({'ok': False, 'detail': 'Los portones solo admiten pulso. Usa la acción pulse.'}, status=405)

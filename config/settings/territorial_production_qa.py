@@ -15,5 +15,5 @@ CSRF_COOKIE_SECURE = False
 TERRITORIAL_PROCESSING_ENABLED = False
 # Accept passwords of isolated QA users created by the existing test harness.
 PASSWORD_HASHERS = ['django.contrib.auth.hashers.PBKDF2PasswordHasher', 'django.contrib.auth.hashers.MD5PasswordHasher']
-NODOTECH_EMAIL = ''
-NODOTECH_PASSWORD = ''
+MQTT_USERNAME = ''
+MQTT_PASSWORD = ''

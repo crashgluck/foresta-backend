@@ -194,14 +194,18 @@ CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000')
 
-NODOTECH_API_BASE_URL = os.getenv('NODOTECH_API_BASE_URL', 'https://nodotech.aguasyservicioslaz.cl/api/v1').rstrip('/')
-NODOTECH_EMAIL = os.getenv('NODOTECH_EMAIL', '')
-NODOTECH_PASSWORD = os.getenv('NODOTECH_PASSWORD', '')
-NODOTECH_REQUEST_TIMEOUT = int(os.getenv('NODOTECH_REQUEST_TIMEOUT', os.getenv('NODOTECH_TIMEOUT_SECONDS', '10')))
-NODOTECH_TIMEOUT_SECONDS = NODOTECH_REQUEST_TIMEOUT
-NODOTECH_DEFAULT_PULSE_MS = int(os.getenv('NODOTECH_DEFAULT_PULSE_MS', '700'))
-NODOTECH_ACCESS_TOKEN_CACHE_SECONDS = int(os.getenv('NODOTECH_ACCESS_TOKEN_CACHE_SECONDS', '840'))
-NODOTECH_REFRESH_TOKEN_CACHE_SECONDS = int(os.getenv('NODOTECH_REFRESH_TOKEN_CACHE_SECONDS', '604800'))
+MQTT_HOST = os.getenv('MQTT_HOST', 'node02.myqtthub.com').strip()
+MQTT_PORT = env_int('MQTT_PORT', 8883, minimum=1, maximum=65535)
+MQTT_TLS = env_bool('MQTT_TLS', True)
+MQTT_CA_CERTS = os.getenv('MQTT_CA_CERTS', '')
+MQTT_USERNAME = os.getenv('MQTT_USERNAME', '')
+MQTT_PASSWORD = os.getenv('MQTT_PASSWORD', '')
+# MyQTTHub may bind credentials to a specific client ID. Do not randomize it.
+MQTT_CLIENT_ID = os.getenv('MQTT_CLIENT_ID', '').strip()
+MQTT_TOPIC_PREFIX = os.getenv('MQTT_TOPIC_PREFIX', 'nodotech/v1').strip('/')
+MQTT_CONNECT_TIMEOUT = env_int('MQTT_CONNECT_TIMEOUT', 5, minimum=1, maximum=10)
+MQTT_ACK_TIMEOUT = env_int('MQTT_ACK_TIMEOUT', 8, minimum=5, maximum=15)
+MQTT_PULSE_COOLDOWN = env_int('MQTT_PULSE_COOLDOWN', 5, minimum=3, maximum=60)
 
 API_PAGE_SIZE = env_int('API_PAGE_SIZE', 25, minimum=5, maximum=100)
 API_MAX_PAGE_SIZE = env_int('API_MAX_PAGE_SIZE', 50, minimum=API_PAGE_SIZE, maximum=200)
