@@ -12,7 +12,7 @@ class PersonViewSet(CachedModelViewSet):
     serializer_class = PersonSerializer
     permission_classes = [RoleBasedActionPermission]
     search_fields = ['nombre_completo', 'rut_normalizado', 'email', 'telefono_principal']
-    filterset_fields = ['activo']
+    filterset_fields = ['activo', 'id']
     ordering_fields = ['nombre_completo', 'created_at']
 
     required_roles_per_action = {

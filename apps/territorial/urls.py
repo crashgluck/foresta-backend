@@ -5,11 +5,18 @@ from .views import (ManifestView, LayerView, PreferenceView, WeatherView, Satell
 from .imports import UploadView
 from .vector_views import VectorLayerView, VectorLayerCreateView, VectorFeatureCreateView, VectorFeatureView
 from .administration import TerritorialAdminView, TerritorialAdminAction, DatasetAdminAction
+from .interactive_views import InteractiveSceneView
+from .interactive_business import InteractiveSearchView, InteractiveParcelView, InteractiveBuildingView
 
 router = DefaultRouter()
 router.register('jobs', JobViewSet, basename='territorial-jobs')
 router.register('scenarios', ScenarioViewSet, basename='territorial-scenarios')
 urlpatterns = [
+    path('interactive/search/', InteractiveSearchView.as_view()),
+    path('interactive/parcels/<int:parcel_id>/', InteractiveParcelView.as_view()),
+    path('interactive/buildings/<str:feature_id>/', InteractiveBuildingView.as_view()),
+    path('interactive/manifest/', InteractiveSceneView.as_view(), name='interactive-forest-manifest'),
+    path('interactive/resources/<str:resource>/', InteractiveSceneView.as_view(), name='interactive-forest-resource'),
     path('admin/', TerritorialAdminView.as_view()),
     path('admin/datasets/<uuid:dataset_id>/', DatasetAdminAction.as_view()),
     path('admin/<str:action>/', TerritorialAdminAction.as_view()),
